@@ -19,9 +19,10 @@ namespace Ceylon.Core
             core.AddComponent<SceneLoader>();
             core.AddComponent<PerformanceManager>();
             core.AddComponent<SettingsManager>();
-
             core.AddComponent<AudioManager>();
             core.AddComponent<SaveManager>();
+            core.AddComponent<LocalizationManager>();
+            core.AddComponent<CampaignManager>();
 
             manager.SetState(GameState.MainMenu);
 
