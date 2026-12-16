@@ -1,0 +1,86 @@
+@import url("DesignTokens.uss");
+
+.screen-root {
+    flex-grow: 1;
+    background-color: var(--obsidian);
+    color: var(--parchment);
+}
+
+.royal-title {
+    font-size: 48px;
+    color: var(--royal-gold);
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+    letter-spacing: 4px;
+}
+
+.royal-subtitle {
+    font-size: 18px;
+    color: var(--parchment);
+    letter-spacing: 3px;
+    -unity-text-align: middle-center;
+}
+
+.royal-button {
+    height: 54px;
+    min-width: 240px;
+
+    margin-top: 5px;
+    margin-bottom: 5px;
+
+    padding-left: 24px;
+    padding-right: 24px;
+
+    background-color: rgba(48, 34, 25, 0.85);
+    color: var(--parchment);
+
+    border-width: 1px;
+    border-color: var(--antique-gold);
+    border-radius: 3px;
+
+    font-size: 18px;
+
+    -unity-text-align: middle-center;
+
+    transition-property: background-color, color, border-color;
+    transition-duration: 220ms;
+}
+
+.royal-button:hover {
+    background-color: var(--royal-gold);
+    color: var(--obsidian);
+    border-color: var(--royal-gold);
+}
+
+.royal-button:active {
+    background-color: var(--antique-gold);
+}
+
+.royal-button:focus {
+    border-color: var(--parchment);
+}
+
+.royal-button:disabled {
+    opacity: 0.35;
+}
+
+.royal-panel {
+    background-color: rgba(16, 20, 17, 0.92);
+    border-width: 1px;
+    border-color: var(--antique-gold);
+    padding: 24px;
+}
+
+.muted-text {
+    color: var(--muted-stone);
+    font-size: 12px;
+}
+
+.danger-button {
+    border-color: var(--crimson);
+}
+
+.danger-button:hover {
+    background-color: var(--crimson);
+    color: var(--parchment);
+}

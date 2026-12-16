@@ -1,0 +1,28 @@
+:root {
+    --royal-gold: #C9A45C;
+    --antique-gold: #8B6B35;
+    --deep-forest: #14251D;
+    --royal-brown: #302219;
+    --obsidian: #101411;
+    --parchment: #E9DCC0;
+    --muted-stone: #A39B89;
+    --crimson: #8B302D;
+    --emerald: #42785A;
+
+    --spacing-xs: 4px;
+    --spacing-sm: 8px;
+    --spacing-md: 16px;
+    --spacing-lg: 24px;
+    --spacing-xl: 32px;
+    --spacing-xxl: 48px;
+
+    --font-small: 12px;
+    --font-normal: 16px;
+    --font-medium: 20px;
+    --font-large: 28px;
+    --font-title: 48px;
+
+    --transition-fast: 120ms;
+    --transition-normal: 220ms;
+    --transition-slow: 400ms;
+}

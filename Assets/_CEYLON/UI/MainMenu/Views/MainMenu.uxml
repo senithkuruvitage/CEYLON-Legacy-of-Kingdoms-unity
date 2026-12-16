@@ -1,0 +1,91 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+
+    <Style src="../../DesignSystem/GlobalStyles.uss" />
+    <Style src="../Styles/MainMenu.uss" />
+
+    <ui:VisualElement name="main-menu-root" class="screen-root">
+
+        <ui:VisualElement name="background" class="menu-background" />
+
+        <ui:VisualElement name="overlay" class="menu-overlay" />
+
+        <ui:VisualElement class="menu-content">
+
+            <ui:VisualElement class="brand-container">
+
+                <ui:Label
+                    text="CEYLON"
+                    class="royal-title game-title" />
+
+                <ui:Label
+                    text="LEGACY OF KINGDOMS"
+                    class="royal-subtitle" />
+
+                <ui:VisualElement class="gold-divider" />
+
+            </ui:VisualElement>
+
+            <ui:VisualElement name="navigation" class="navigation">
+
+                <ui:Button
+                    name="continue-button"
+                    text="Continue Game"
+                    class="royal-button" />
+
+                <ui:Button
+                    name="new-campaign-button"
+                    text="New Campaign"
+                    class="royal-button" />
+
+                <ui:Button
+                    name="load-game-button"
+                    text="Load Game"
+                    class="royal-button" />
+
+                <ui:Button
+                    name="settings-button"
+                    text="Settings"
+                    class="royal-button" />
+
+                <ui:Button
+                    name="encyclopedia-button"
+                    text="Historical Encyclopedia"
+                    class="royal-button" />
+
+                <ui:Button
+                    name="credits-button"
+                    text="Credits"
+                    class="royal-button" />
+
+                <ui:Button
+                    name="exit-button"
+                    text="Exit Game"
+                    class="royal-button danger-button" />
+
+            </ui:VisualElement>
+
+        </ui:VisualElement>
+
+        <ui:VisualElement class="language-container">
+
+            <ui:Button name="language-en" text="EN" />
+            <ui:Button name="language-si" text="සිංහල" />
+            <ui:Button name="language-ta" text="தமிழ்" />
+
+        </ui:VisualElement>
+
+        <ui:VisualElement class="menu-footer">
+
+            <ui:Label
+                text="© CEYLON: Legacy of Kingdoms"
+                class="muted-text" />
+
+            <ui:Label
+                text="v0.2.0-dev"
+                class="muted-text" />
+
+        </ui:VisualElement>
+
+    </ui:VisualElement>
+
+</ui:UXML>

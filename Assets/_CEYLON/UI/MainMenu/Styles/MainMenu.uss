@@ -1,0 +1,78 @@
+.menu-background {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background-color: #14251D;
+}
+
+.menu-overlay {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background-color: rgba(0, 0, 0, 0.35);
+}
+
+.menu-content {
+    flex-grow: 1;
+    justify-content: center;
+    align-items: flex-start;
+    padding-left: 7%;
+    padding-top: 36px;
+    padding-bottom: 36px;
+}
+
+.brand-container {
+    align-items: center;
+    width: 360px;
+    margin-bottom: 28px;
+}
+
+.game-title {
+    font-size: 76px;
+    letter-spacing: 10px;
+}
+
+.gold-divider {
+    height: 2px;
+    width: 85%;
+    margin-top: 18px;
+    background-color: #C9A45C;
+}
+
+.navigation {
+    width: 360px;
+}
+
+.language-container {
+    position: absolute;
+    top: 24px;
+    right: 32px;
+    flex-direction: row;
+}
+
+.language-container Button {
+    background-color: #302219;
+    color: #E9DCC0;
+    border-color: #8B6B35;
+    border-width: 1px;
+    padding: 8px 16px;
+    margin-left: 6px;
+}
+
+.language-container Button:hover {
+    background-color: #C9A45C;
+    color: #101411;
+}
+
+.menu-footer {
+    position: absolute;
+    bottom: 20px;
+    left: 32px;
+    right: 32px;
+    flex-direction: row;
+    justify-content: space-between;
+}
