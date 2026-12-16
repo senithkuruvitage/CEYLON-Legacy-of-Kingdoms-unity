@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 847cfd1712b591e2d827f2a742fbbaef, type: 3}
+  m_Name: 02_upatissagama
+  m_EditorClassIdentifier: Assembly-CSharp::Ceylon.Core.CampaignData
+  campaignId: upatissagama
+  campaignOrder: 2
+  titleEnglish: Upatissagama
+  titleSinhala: "\u0D8B\u0DB4\u0DAD\u0DD2\u0DC3\u0DCA\u0DC3\u0D9C\u0DCA\u200D\u0DBB\u0DCF\u0DB8\u0DBA"
+  titleTamil: "\u0B89\u0BAA\u0BA4\u0BBF\u0BB8\u0BCD\u0BB8\u0B95\u0BBE\u0BAE\u0BAE\u0BCD"
+  descriptionEnglish: 
+  descriptionSinhala: 
+  descriptionTamil: 
+  historicalPeriod: 505 BCE
+  firstScene: 
+  campaignArtwork: {fileID: 0}
+  isUnlocked: 0
+  isPlayable: 0
