@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 847cfd1712b591e2d827f2a742fbbaef, type: 3}
+  m_Name: 07_kurunegala
+  m_EditorClassIdentifier: Assembly-CSharp::Ceylon.Core.CampaignData
+  campaignId: kurunegala
+  campaignOrder: 7
+  titleEnglish: Kurunegala
+  titleSinhala: "\u0D9A\u0DD4\u0DBB\u0DD4\u0DAB\u0DD1\u0D9C\u0DBD"
+  titleTamil: "\u0B95\u0BC1\u0BB0\u0BC1\u0BA8\u0BBE\u0B95\u0BB2\u0BCD"
+  descriptionEnglish: 
+  descriptionSinhala: 
+  descriptionTamil: 
+  historicalPeriod: 1293 CE
+  firstScene: 
+  campaignArtwork: {fileID: 0}
+  isUnlocked: 0
+  isPlayable: 0

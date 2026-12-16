@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 847cfd1712b591e2d827f2a742fbbaef, type: 3}
+  m_Name: 10_sitawaka
+  m_EditorClassIdentifier: Assembly-CSharp::Ceylon.Core.CampaignData
+  campaignId: sitawaka
+  campaignOrder: 10
+  titleEnglish: Sitawaka
+  titleSinhala: "\u0DC3\u0DD3\u0DAD\u0DCF\u0DC0\u0D9A"
+  titleTamil: "\u0B9A\u0BC0\u0BA4\u0BBE\u0BB5\u0BBE\u0B95\u0BCD\u0B95\u0BC8"
+  descriptionEnglish: 
+  descriptionSinhala: 
+  descriptionTamil: 
+  historicalPeriod: 1521 CE
+  firstScene: 
+  campaignArtwork: {fileID: 0}
+  isUnlocked: 0
+  isPlayable: 0

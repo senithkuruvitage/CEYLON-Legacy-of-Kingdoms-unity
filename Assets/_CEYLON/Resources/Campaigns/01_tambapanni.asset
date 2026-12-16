@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 847cfd1712b591e2d827f2a742fbbaef, type: 3}
+  m_Name: 01_tambapanni
+  m_EditorClassIdentifier: Assembly-CSharp::Ceylon.Core.CampaignData
+  campaignId: tambapanni
+  campaignOrder: 1
+  titleEnglish: Tambapanni
+  titleSinhala: "\u0DAD\u0DB8\u0DCA\u0DB6\u0DB4\u0DAB\u0DCA\u0DAB\u0DD2\u0DBA"
+  titleTamil: "\u0BA4\u0BAE\u0BCD\u0BAA\u0BAA\u0BA3\u0BCD\u0BA3\u0BBF"
+  descriptionEnglish: 
+  descriptionSinhala: 
+  descriptionTamil: 
+  historicalPeriod: 543 BCE
+  firstScene: 
+  campaignArtwork: {fileID: 0}
+  isUnlocked: 1
+  isPlayable: 0
