@@ -20,6 +20,9 @@ namespace Ceylon.Core
             core.AddComponent<PerformanceManager>();
             core.AddComponent<SettingsManager>();
 
+            core.AddComponent<AudioManager>();
+            core.AddComponent<SaveManager>();
+
             manager.SetState(GameState.MainMenu);
 
             Debug.Log("[CEYLON] Core systems initialized.");
