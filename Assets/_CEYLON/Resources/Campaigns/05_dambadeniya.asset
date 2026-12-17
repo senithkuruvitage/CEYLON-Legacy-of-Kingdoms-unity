@@ -22,6 +22,6 @@ MonoBehaviour:
   descriptionTamil: 
   historicalPeriod: 1232 CE
   firstScene: 
-  campaignArtwork: {fileID: 0}
+  campaignArtwork: {fileID: 21300000, guid: d6d40ef7ae77176dd99ff6e99bb1b983, type: 3}
   isUnlocked: 0
   isPlayable: 0

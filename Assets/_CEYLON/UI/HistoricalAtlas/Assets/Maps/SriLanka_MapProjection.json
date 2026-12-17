@@ -1,0 +1,13 @@
+{
+  "width": 1024,
+  "height": 1280,
+  "minLongitude": 79.655772,
+  "maxLongitude": 81.89031,
+  "minLatitude": 5.923733,
+  "maxLatitude": 9.829576,
+  "longitudeCorrection": 0.9905653835974711,
+  "scale": 294.94273067299434,
+  "offsetX": 185.5786228753483,
+  "offsetY": 64.0,
+  "projection": "Local equirectangular"
+}

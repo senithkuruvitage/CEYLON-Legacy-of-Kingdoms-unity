@@ -331,6 +331,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Ceylon.UI.MainMenuController
   enableAnimations: 1
+  royalGameModeStyles: {fileID: 7433441132597879392, guid: ab19e88e2e4f81f56b235a9211b56992, type: 3}
+  historicalAtlasStyles: {fileID: 7433441132597879392, guid: a372e16859feed3c392dc2eb541dcf02, type: 3}
   royalSettingsStyles: {fileID: 7433441132597879392, guid: 40211fa665b303dc4a13c6877edca4b3, type: 3}
 --- !u!114 &1310007622
 MonoBehaviour:

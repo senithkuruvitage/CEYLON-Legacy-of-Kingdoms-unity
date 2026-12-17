@@ -35,7 +35,7 @@
 
                 <ui:Button
                     name="new-campaign-button"
-                    text="New Campaign"
+                    text="New Game"
                     class="royal-button" />
 
                 <ui:Button
