@@ -1,66 +1,90 @@
 .menu-background {
     position: absolute;
+
     top: 0;
     bottom: 0;
     left: 0;
     right: 0;
+
     background-color: #14251D;
 }
 
 .menu-overlay {
     position: absolute;
+
     top: 0;
     bottom: 0;
     left: 0;
     right: 0;
-    background-color: rgba(0, 0, 0, 0.35);
+
+    background-color: rgba(0, 0, 0, 0.22);
 }
 
 .menu-content {
     flex-grow: 1;
+
     justify-content: center;
     align-items: flex-start;
-    padding-left: 7%;
-    padding-top: 36px;
-    padding-bottom: 36px;
+
+    padding-left: 6%;
+    padding-top: 30px;
+    padding-bottom: 50px;
 }
 
 .brand-container {
     align-items: center;
-    width: 360px;
-    margin-bottom: 28px;
+    width: 460px;
+    margin-bottom: 30px;
 }
 
 .game-title {
-    font-size: 76px;
-    letter-spacing: 10px;
+    font-size: 96px;
+    letter-spacing: 12px;
+    color: #D8B66D;
 }
 
 .gold-divider {
-    height: 2px;
-    width: 85%;
-    margin-top: 18px;
+    height: 3px;
+    width: 90%;
+
+    margin-top: 20px;
+
     background-color: #C9A45C;
 }
 
 .navigation {
-    width: 360px;
+    width: 460px;
 }
 
 .language-container {
     position: absolute;
-    top: 24px;
-    right: 32px;
+
+    top: 28px;
+    right: 36px;
+
     flex-direction: row;
 }
 
 .language-container Button {
+    min-width: 90px;
+    height: 46px;
+
     background-color: #302219;
     color: #E9DCC0;
+
     border-color: #8B6B35;
     border-width: 1px;
-    padding: 8px 16px;
-    margin-left: 6px;
+    border-radius: 3px;
+
+    font-size: 20px;
+
+    padding-left: 18px;
+    padding-right: 18px;
+
+    margin-left: 8px;
+
+    transition-property: background-color, color;
+    transition-duration: 180ms;
 }
 
 .language-container Button:hover {
@@ -68,11 +92,259 @@
     color: #101411;
 }
 
+.language-container Button:focus {
+    border-color: #F5D78E;
+    border-width: 2px;
+}
+
+.language-container Button.language-active {
+    background-color: #C9A45C;
+    color: #101411;
+    border-color: #E9DCC0;
+}
+
 .menu-footer {
     position: absolute;
-    bottom: 20px;
-    left: 32px;
-    right: 32px;
+
+    bottom: 24px;
+    left: 36px;
+    right: 36px;
+
     flex-direction: row;
     justify-content: space-between;
 }
+
+
+/* CEYLON FONT SYSTEM */
+
+#main-menu-root {
+    -unity-font-definition:
+        url("../../Assets/Fonts/Generated/NotoSans.asset");
+}
+
+.game-title {
+    -unity-font-definition:
+        url("../../Assets/Fonts/Generated/Cinzel.asset");
+}
+
+
+/* CEYLON UI ANIMATIONS */
+
+.ceylon-enter-title {
+    opacity: 0;
+    translate: 0 12px;
+    transition-property: opacity, translate;
+    transition-duration: 900ms;
+    transition-timing-function: ease-out;
+}
+
+.ceylon-enter-subtitle {
+    opacity: 0;
+    translate: 0 8px;
+    transition-property: opacity, translate;
+    transition-duration: 650ms;
+    transition-timing-function: ease-out;
+}
+
+.ceylon-enter-button {
+    opacity: 0;
+    translate: -12px 0;
+    transition-property: opacity, translate,
+        background-color, color, border-color, scale;
+    transition-duration: 350ms;
+    transition-timing-function: ease-out;
+}
+
+.ceylon-enter-visible {
+    opacity: 1;
+    translate: 0 0;
+}
+
+.ceylon-dialog-enter {
+    opacity: 0;
+    scale: 0.96 0.96;
+    transition-property: opacity, scale;
+    transition-duration: 250ms;
+    transition-timing-function: ease-out;
+}
+
+.ceylon-dialog-visible {
+    opacity: 1;
+    scale: 1 1;
+}
+
+.ceylon-status-message {
+    opacity: 0;
+    transition-property: opacity;
+    transition-duration: 250ms;
+}
+
+.ceylon-status-visible {
+    opacity: 1;
+}
+
+
+/* CEYLON CINEMATIC BACKGROUND */
+
+#background {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+
+    background-image: url("../Assets/Backgrounds/Images/Ceylon_MainMenu_BG.png");
+
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+
+    background-color: rgb(12, 25, 20);
+    -unity-background-image-tint-color: rgb(255, 255, 255);
+}
+
+#overlay {
+    background-color: rgba(0, 0, 0, 0.08);
+}
+
+
+/* CEYLON ROYAL GOLD DESIGN */
+
+.game-title {
+    color: rgb(244, 223, 162);
+    letter-spacing: 6px;
+    -unity-font-style: bold;
+    text-shadow: 0 2px 5px rgba(0, 0, 0, 0.8);
+}
+
+.royal-subtitle {
+    color: rgb(224, 198, 138);
+    letter-spacing: 3px;
+}
+
+#navigation Button {
+    height: 48px;
+
+    margin-top: 4px;
+    margin-bottom: 4px;
+
+    background-color: rgba(24, 20, 14, 0.94);
+    color: rgb(241, 225, 192);
+
+    border-top-width: 1px;
+    border-bottom-width: 1px;
+    border-left-width: 3px;
+    border-right-width: 1px;
+
+    border-top-color: rgb(128, 97, 45);
+    border-bottom-color: rgb(128, 97, 45);
+    border-left-color: rgb(212, 175, 55);
+    border-right-color: rgb(128, 97, 45);
+
+    border-top-left-radius: 2px;
+    border-top-right-radius: 2px;
+    border-bottom-left-radius: 2px;
+    border-bottom-right-radius: 2px;
+
+    font-size: 17px;
+    -unity-text-align: middle-center;
+}
+
+#navigation Button:hover {
+    background-color: rgba(95, 72, 29, 0.96);
+    color: rgb(255, 240, 196);
+    border-color: rgb(244, 223, 162);
+    translate: 4px 0;
+}
+
+#navigation Button:focus {
+    border-color: rgb(244, 223, 162);
+    background-color: rgba(72, 53, 23, 0.96);
+}
+
+#navigation Button:active {
+    scale: 0.98 0.98;
+    background-color: rgb(128, 97, 45);
+}
+
+#navigation Button:disabled {
+    opacity: 0.42;
+    translate: 0 0;
+}
+
+#navigation #exit-button {
+    background-color: rgba(58, 20, 20, 0.94);
+    border-left-color: rgb(166, 58, 48);
+}
+
+#navigation #exit-button:hover {
+    background-color: rgb(100, 32, 28);
+    border-color: rgb(210, 100, 80);
+}
+
+.royal-panel {
+    background-color: rgba(15, 20, 17, 0.98);
+    border-width: 1px;
+    border-color: rgb(212, 175, 55);
+    padding: 24px;
+}
+
+
+/* CEYLON - Royal Dynamic Cursors */
+
+* {
+    cursor: url("../../Cursors/Assets/General/Ceylon_Royal_Default.png") 4 4;
+}
+
+Button:hover,
+Button:hover * {
+    cursor: url("../../Cursors/Assets/General/Ceylon_Royal_Default.png") 4 4;
+}
+
+Button:disabled,
+Button:disabled:hover,
+Button:disabled * {
+    cursor: url("../../Cursors/Assets/General/Ceylon_Royal_Default.png") 4 4;
+}
+
+.ceylon-cursor-loading,
+.ceylon-cursor-loading *,
+.ceylon-cursor-loading Button:hover,
+.ceylon-cursor-loading Button:hover *,
+.ceylon-cursor-loading Button:disabled:hover {
+    cursor: url("../../Cursors/Assets/General/Ceylon_Royal_Loading.png") 24 24;
+}
+
+
+/* CEYLON - Dialog Overlay Transitions */
+
+.ceylon-dialog-overlay {
+    opacity: 0;
+    transition-property: opacity;
+    transition-duration: 250ms;
+    transition-timing-function: ease-out;
+}
+
+.ceylon-dialog-overlay-visible {
+    opacity: 1;
+}
+
+
+/* CEYLON - Simple Cursor Mode */
+
+.ceylon-simple-cursor,
+.ceylon-simple-cursor *,
+.ceylon-simple-cursor Button:hover,
+.ceylon-simple-cursor Button:hover *,
+.ceylon-simple-cursor Button:disabled:hover,
+.ceylon-simple-cursor Button:disabled * {
+    cursor: url("../../Cursors/Assets/General/Ceylon_Simple_Default.png") 4 4;
+}
+
+.ceylon-simple-cursor.ceylon-cursor-loading,
+.ceylon-simple-cursor.ceylon-cursor-loading *,
+.ceylon-simple-cursor.ceylon-cursor-loading Button:hover,
+.ceylon-simple-cursor.ceylon-cursor-loading Button:hover * {
+    cursor: url("../../Cursors/Assets/General/Ceylon_Royal_Loading.png") 24 24;
+}
+

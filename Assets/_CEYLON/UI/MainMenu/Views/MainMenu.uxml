@@ -2,6 +2,7 @@
 
     <Style src="../../DesignSystem/GlobalStyles.uss" />
     <Style src="../Styles/MainMenu.uss" />
+    <Style src="../../Settings/Styles/RoyalSettings.uss" />
 
     <ui:VisualElement name="main-menu-root" class="screen-root">
 

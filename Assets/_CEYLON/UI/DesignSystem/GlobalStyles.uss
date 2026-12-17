@@ -2,28 +2,28 @@
 
 .screen-root {
     flex-grow: 1;
-    background-color: var(--obsidian);
-    color: var(--parchment);
+    background-color: #101411;
+    color: #E9DCC0;
 }
 
 .royal-title {
-    font-size: 48px;
-    color: var(--royal-gold);
+    font-size: 56px;
+    color: #D8B66D;
     -unity-font-style: bold;
     -unity-text-align: middle-center;
-    letter-spacing: 4px;
+    letter-spacing: 5px;
 }
 
 .royal-subtitle {
-    font-size: 18px;
-    color: var(--parchment);
-    letter-spacing: 3px;
+    font-size: 22px;
+    color: #E9DCC0;
+    letter-spacing: 4px;
     -unity-text-align: middle-center;
 }
 
 .royal-button {
-    height: 54px;
-    min-width: 240px;
+    height: 64px;
+    min-width: 280px;
 
     margin-top: 5px;
     margin-bottom: 5px;
@@ -31,33 +31,38 @@
     padding-left: 24px;
     padding-right: 24px;
 
-    background-color: rgba(48, 34, 25, 0.85);
-    color: var(--parchment);
+    background-color: rgba(48, 34, 25, 0.92);
+    color: #E9DCC0;
 
     border-width: 1px;
-    border-color: var(--antique-gold);
+    border-left-width: 4px;
+    border-color: #8B6B35;
+    border-left-color: #C9A45C;
     border-radius: 3px;
 
-    font-size: 18px;
+    font-size: 24px;
 
     -unity-text-align: middle-center;
 
-    transition-property: background-color, color, border-color;
-    transition-duration: 220ms;
+    transition-property: background-color, color, border-color, scale;
+    transition-duration: 180ms;
 }
 
 .royal-button:hover {
-    background-color: var(--royal-gold);
-    color: var(--obsidian);
-    border-color: var(--royal-gold);
+    background-color: #C9A45C;
+    color: #101411;
+    border-color: #E9DCC0;
+    scale: 1.025 1.025;
 }
 
 .royal-button:active {
-    background-color: var(--antique-gold);
+    background-color: #8B6B35;
+    scale: 0.98 0.98;
 }
 
 .royal-button:focus {
-    border-color: var(--parchment);
+    border-color: #F5D78E;
+    border-width: 2px;
 }
 
 .royal-button:disabled {
@@ -65,22 +70,27 @@
 }
 
 .royal-panel {
-    background-color: rgba(16, 20, 17, 0.92);
-    border-width: 1px;
-    border-color: var(--antique-gold);
-    padding: 24px;
+    background-color: rgba(16, 20, 17, 0.98);
+
+    border-width: 2px;
+    border-color: #C9A45C;
+    border-radius: 4px;
+
+    padding: 32px;
 }
 
 .muted-text {
-    color: var(--muted-stone);
-    font-size: 12px;
+    color: #A39B89;
+    font-size: 16px;
 }
 
 .danger-button {
-    border-color: var(--crimson);
+    border-color: #8B302D;
+    border-left-color: #C45448;
 }
 
 .danger-button:hover {
-    background-color: var(--crimson);
-    color: var(--parchment);
+    background-color: #8B302D;
+    color: #E9DCC0;
+    border-color: #C45448;
 }

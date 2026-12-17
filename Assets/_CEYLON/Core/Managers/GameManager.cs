@@ -1,8 +1,10 @@
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
 namespace Ceylon.Core
 {
-    public sealed class GameManager : MonoBehaviour
+    [AutoStaticsCleanup]
+    public sealed partial class GameManager : MonoBehaviour
     {
         public static GameManager Instance { get; private set; }
 

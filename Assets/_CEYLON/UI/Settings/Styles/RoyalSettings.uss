@@ -1,0 +1,1132 @@
+
+.royal-settings-overlay {
+    position: absolute;
+
+    top: 0;
+    bottom: 0;
+    left: 0;
+    right: 0;
+
+    background-color: rgba(0, 0, 0, 0.75);
+
+    align-items: center;
+    justify-content: center;
+}
+
+.royal-settings-window {
+    width: 88%;
+    max-width: 980px;
+
+    height: 84%;
+    max-height: 680px;
+
+    padding: 26px;
+
+    background-color: rgb(25, 21, 15);
+
+    border-width: 1px;
+    border-color: rgb(168, 132, 65);
+    border-radius: 4px;
+}
+
+.royal-settings-title {
+    font-size: 30px;
+
+    color: rgb(244, 223, 162);
+
+    -unity-font-style: bold;
+
+    margin-bottom: 18px;
+}
+
+.royal-settings-tabs {
+    flex-direction: row;
+
+    margin-bottom: 20px;
+
+    border-bottom-width: 1px;
+    border-bottom-color: rgb(125, 95, 47);
+}
+
+.royal-settings-tab {
+    flex-grow: 1;
+
+    height: 44px;
+
+    margin: 0 4px;
+
+    background-color: rgb(35, 29, 20);
+
+    color: rgb(222, 204, 171);
+
+    border-width: 1px;
+    border-color: rgb(91, 72, 42);
+
+    font-size: 16px;
+
+    transition-property: background-color, color;
+    transition-duration: 180ms;
+}
+
+.royal-settings-tab:hover {
+    background-color: rgb(90, 68, 30);
+}
+
+.royal-settings-tab-active {
+    background-color: rgb(105, 79, 34);
+
+    color: rgb(255, 238, 183);
+
+    border-color: rgb(220, 181, 87);
+}
+
+.royal-settings-content {
+    flex-grow: 1;
+    min-height: 0;
+
+    padding: 8px;
+}
+
+.royal-settings-row {
+    flex-direction: row;
+
+    align-items: center;
+
+    min-height: 54px;
+
+    padding: 8px 12px;
+
+    margin-bottom: 8px;
+
+    background-color: rgb(37, 31, 23);
+
+    border-bottom-width: 1px;
+    border-bottom-color: rgb(82, 65, 38);
+}
+
+.royal-settings-label {
+    width: 42%;
+
+    white-space: normal;
+
+    color: rgb(237, 222, 191);
+
+    font-size: 16px;
+}
+
+.royal-settings-field {
+    flex-grow: 1;
+    min-width: 0;
+
+    min-height: 30px;
+
+    margin-left: 12px;
+}
+
+.royal-settings-field .unity-base-field__input {
+    background-color: rgb(51, 42, 29);
+
+    color: rgb(244, 226, 184);
+
+    border-color: rgb(129, 100, 49);
+}
+
+.royal-settings-value {
+    width: 64px;
+
+    color: rgb(235, 199, 120);
+
+    -unity-text-align: middle-right;
+}
+
+.royal-settings-footer {
+    flex-direction: row;
+
+    align-items: center;
+
+    padding-top: 16px;
+
+    border-top-width: 1px;
+    border-top-color: rgb(125, 95, 47);
+}
+
+.royal-settings-status {
+    flex-grow: 1;
+
+    color: rgb(218, 193, 132);
+
+    white-space: normal;
+
+    font-size: 13px;
+}
+
+.royal-settings-action {
+    min-width: 110px;
+
+    height: 42px;
+
+    margin-left: 8px;
+
+    padding: 0 12px;
+
+    background-color: rgb(54, 43, 27);
+
+    color: rgb(245, 224, 182);
+
+    border-width: 1px;
+    border-color: rgb(168, 130, 61);
+
+    transition-property: background-color, color;
+    transition-duration: 180ms;
+}
+
+.royal-settings-action:hover {
+    background-color: rgb(105, 79, 33);
+}
+
+.royal-settings-action:focus,
+.royal-settings-tab:focus {
+    border-color: rgb(255, 224, 157);
+}
+
+.royal-settings-action:active {
+    background-color: rgb(145, 111, 47);
+}
+
+
+
+/* CEYLON - Settings Visual Polish */
+
+.royal-settings-window {
+    width: 90%;
+    max-width: 1200px;
+
+    height: 86%;
+    max-height: 780px;
+
+    padding: 32px;
+}
+
+.royal-settings-title {
+    font-size: 36px;
+    margin-bottom: 22px;
+}
+
+.royal-settings-tab {
+    height: 52px;
+    font-size: 19px;
+}
+
+.royal-settings-row {
+    min-height: 64px;
+    padding: 10px 16px;
+    margin-bottom: 12px;
+}
+
+.royal-settings-label {
+    font-size: 20px;
+}
+
+.royal-settings-field {
+    min-height: 36px;
+    font-size: 19px;
+}
+
+.royal-settings-action {
+    min-width: 135px;
+    height: 48px;
+    font-size: 18px;
+}
+
+.royal-settings-status {
+    font-size: 16px;
+}
+
+.royal-settings-value {
+    font-size: 18px;
+    width: 72px;
+}
+
+/* Dropdown field */
+
+.royal-settings-field .unity-base-popup-field__input {
+    background-color: rgb(48, 39, 26);
+    border-width: 1px;
+    border-color: rgb(168, 130, 61);
+}
+
+.royal-settings-field .unity-base-popup-field__text {
+    color: rgb(245, 224, 182);
+    font-size: 18px;
+}
+
+.royal-settings-field .unity-base-popup-field__arrow {
+    -unity-background-image-tint-color: rgb(235, 199, 120);
+}
+
+/* Dropdown popup */
+
+.unity-base-dropdown__container-outer,
+.unity-base-dropdown__container-inner {
+    background-color: rgb(32, 26, 19);
+    border-color: rgb(168, 130, 61);
+}
+
+.unity-base-dropdown__item {
+    background-color: rgb(32, 26, 19);
+    min-height: 38px;
+}
+
+.unity-base-dropdown__item:hover {
+    background-color: rgb(105, 79, 34);
+}
+
+.unity-base-dropdown__label,
+.unity-base-dropdown__item Label {
+    color: rgb(244, 226, 184);
+    font-size: 18px;
+}
+
+.unity-base-dropdown__checkmark {
+    -unity-background-image-tint-color: rgb(235, 199, 120);
+}
+
+/* Audio sliders */
+
+.royal-settings-field .unity-base-slider__tracker {
+    background-color: rgb(91, 70, 38);
+    height: 6px;
+}
+
+.royal-settings-field .unity-base-slider__dragger {
+    background-color: rgb(218, 177, 85);
+
+    border-width: 1px;
+    border-color: rgb(255, 224, 157);
+
+    width: 18px;
+    height: 24px;
+}
+
+
+
+/* CEYLON - Royal Inscription Theme */
+
+.royal-settings-window {
+    background-image: url("../Assets/Ceylon_Ancient_Stone.png");
+
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+
+    border-width: 2px;
+    border-color: rgb(170, 134, 67);
+    border-radius: 2px;
+}
+
+/* Gear and title */
+
+.royal-settings-header {
+    flex-direction: row;
+    align-items: center;
+
+    margin-bottom: 22px;
+    padding-bottom: 16px;
+
+    border-bottom-width: 1px;
+    border-bottom-color: rgb(160, 123, 57);
+}
+
+.royal-settings-gear {
+    width: 48px;
+    height: 48px;
+
+    margin-right: 16px;
+
+    background-image: url("../Assets/Ceylon_Royal_Gear.png");
+
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+}
+
+.royal-settings-title {
+    margin-bottom: 0;
+
+    color: rgb(248, 220, 153);
+
+    -unity-font-style: bold;
+}
+
+/* Ancient carved rows */
+
+.royal-settings-row {
+    background-color: rgba(23, 19, 14, 0.72);
+
+    border-width: 1px;
+    border-color: rgb(97, 77, 43);
+}
+
+/* Visible option selection */
+
+.royal-settings-choice-row {
+    align-items: center;
+    min-height: 76px;
+}
+
+.royal-settings-choice-row .royal-settings-label {
+    width: 32%;
+}
+
+.royal-settings-choice-group {
+    flex-grow: 1;
+    flex-basis: 0;
+
+    flex-direction: row;
+    flex-wrap: wrap;
+
+    min-width: 0;
+}
+
+.royal-settings-choice {
+    width: 48%;
+
+    min-height: 42px;
+
+    margin: 4px;
+
+    padding: 7px 10px;
+
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+
+    background-color: rgba(24, 20, 15, 0.90);
+
+    border-width: 1px;
+    border-color: rgb(118, 92, 48);
+
+    border-radius: 2px;
+
+    transition-property: background-color, border-color;
+    transition-duration: 180ms;
+}
+
+.royal-settings-choice:hover {
+    background-color: rgb(87, 66, 31);
+    border-color: rgb(195, 154, 75);
+}
+
+.royal-settings-choice:focus {
+    border-color: rgb(255, 224, 157);
+}
+
+.royal-settings-choice-selected {
+    background-color: rgb(99, 74, 32);
+    border-color: rgb(224, 181, 85);
+}
+
+.royal-settings-choice-check {
+    width: 23px;
+    height: 23px;
+
+    flex-shrink: 0;
+
+    margin-right: 10px;
+
+    background-color: rgb(30, 24, 17);
+
+    border-width: 1px;
+    border-color: rgb(160, 123, 57);
+
+    border-radius: 2px;
+}
+
+.royal-settings-choice-selected .royal-settings-choice-check {
+    background-image: url("../Assets/Ceylon_Royal_Tick.png");
+
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+
+    border-color: rgb(245, 210, 125);
+}
+
+.royal-settings-choice-label {
+    flex-grow: 1;
+    white-space: normal;
+
+    color: rgb(242, 225, 191);
+
+    font-size: 18px;
+}
+
+/* Primary action */
+
+.royal-settings-apply {
+    background-color: rgb(172, 126, 48);
+
+    color: rgb(255, 244, 208);
+
+    border-color: rgb(245, 207, 119);
+
+    -unity-font-style: bold;
+}
+
+.royal-settings-apply:hover {
+    background-color: rgb(205, 159, 65);
+}
+
+
+
+/* CEYLON - Fullscreen Royal Artwork */
+
+.royal-settings-overlay {
+    background-color: rgb(0, 0, 0);
+
+    align-items: center;
+    justify-content: center;
+
+    overflow: hidden;
+}
+
+.royal-settings-fullscreen-art {
+    position: relative;
+
+    width: 1672px;
+    height: 941px;
+
+    flex-grow: 0;
+    flex-shrink: 0;
+
+    background-image: url("../Assets/Backgrounds/Ceylon_Royal_Settings_BG.png");
+
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+/* Game title on upper plaque */
+
+.royal-settings-brand {
+    position: absolute;
+
+    top: 4px;
+    left: 585px;
+
+    width: 502px;
+    height: 36px;
+
+    font-size: 25px;
+
+    color: rgb(242, 214, 151);
+
+    -unity-text-align: middle-center;
+    -unity-font-style: bold;
+}
+
+/* Settings heading */
+
+.royal-settings-fullscreen-art .royal-settings-header {
+    position: absolute;
+
+    top: 148px;
+    left: 615px;
+
+    width: 442px;
+    height: 68px;
+
+    flex-direction: row;
+
+    align-items: center;
+    justify-content: center;
+
+    padding: 0;
+    margin: 0;
+
+    border-width: 0;
+}
+
+.royal-settings-fullscreen-art .royal-settings-gear {
+    width: 43px;
+    height: 43px;
+
+    margin-right: 14px;
+
+    background-image: url("../Assets/Ceylon_Royal_Gear.png");
+
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+}
+
+.royal-settings-fullscreen-art .royal-settings-title {
+    font-size: 38px;
+
+    color: rgb(245, 218, 153);
+
+    margin: 0;
+
+    -unity-font-style: bold;
+}
+
+/* Content inside the stone surface */
+
+.royal-settings-fullscreen-art .royal-settings-content {
+    position: absolute;
+
+    left: 394px;
+    top: 242px;
+
+    width: 884px;
+    height: 510px;
+
+    padding: 0;
+    margin: 0;
+}
+
+.royal-settings-fullscreen-art .royal-settings-row {
+    flex-direction: row;
+    align-items: center;
+
+    min-height: 49px;
+
+    margin: 2px 0;
+    padding: 3px 4px;
+
+    background-color: rgba(0, 0, 0, 0);
+
+    border-width: 0;
+    border-bottom-width: 1px;
+
+    border-bottom-color: rgba(186, 153, 95, 0.18);
+}
+
+.royal-settings-fullscreen-art .royal-settings-label {
+    width: 32%;
+
+    color: rgb(247, 232, 203);
+
+    font-size: 21px;
+
+    white-space: normal;
+}
+
+.royal-settings-fullscreen-art .royal-settings-choice-group {
+    flex-direction: row;
+
+    flex-wrap: nowrap;
+
+    flex-grow: 1;
+    flex-basis: 0;
+
+    min-width: 0;
+}
+
+.royal-settings-fullscreen-art .royal-settings-choice {
+    flex-direction: row;
+
+    align-items: center;
+    justify-content: flex-start;
+
+    flex-grow: 1;
+    flex-basis: 0;
+
+    min-width: 0;
+    min-height: 36px;
+
+    margin: 0 3px;
+
+    padding: 4px;
+
+    background-color: rgba(0, 0, 0, 0);
+
+    border-width: 1px;
+    border-color: rgba(0, 0, 0, 0);
+}
+
+.royal-settings-fullscreen-art .royal-settings-choice:hover {
+    background-color: rgba(160, 122, 59, 0.24);
+
+    border-color: rgb(171, 138, 77);
+}
+
+.royal-settings-choice-check {
+    width: 24px;
+    height: 24px;
+
+    flex-shrink: 0;
+
+    margin-right: 7px;
+
+    background-color: rgb(38, 32, 24);
+
+    border-width: 2px;
+    border-color: rgb(158, 135, 91);
+}
+
+.royal-settings-choice-selected .royal-settings-choice-check {
+    background-image: url("../Assets/Ceylon_Royal_Tick.png");
+
+    background-size: contain;
+    background-repeat: no-repeat;
+
+    border-color: rgb(237, 194, 106);
+}
+
+.royal-settings-choice-label {
+    flex-grow: 1;
+
+    font-size: 18px;
+
+    color: rgb(245, 231, 204);
+
+    white-space: normal;
+}
+
+/* Royal audio sliders */
+
+.royal-settings-fullscreen-art .royal-settings-field {
+    flex-grow: 1;
+
+    min-width: 0;
+
+    margin-left: 5px;
+}
+
+.royal-settings-fullscreen-art .unity-base-slider__tracker {
+    height: 10px;
+
+    background-color: rgb(71, 54, 34);
+
+    border-width: 1px;
+    border-color: rgb(187, 148, 79);
+}
+
+.royal-settings-fullscreen-art .unity-base-slider__dragger {
+    width: 25px;
+    height: 25px;
+
+    background-color: rgb(182, 139, 66);
+
+    border-width: 2px;
+    border-color: rgb(244, 212, 147);
+
+    border-radius: 13px;
+}
+
+.royal-settings-fullscreen-art .royal-settings-value {
+    width: 70px;
+
+    color: rgb(242, 205, 126);
+
+    font-size: 20px;
+}
+
+/* Settings status */
+
+.royal-settings-fullscreen-art .royal-settings-status {
+    position: absolute;
+
+    left: 394px;
+    top: 750px;
+
+    width: 884px;
+    height: 30px;
+
+    font-size: 16px;
+
+    color: rgb(245, 215, 144);
+
+    -unity-text-align: middle-center;
+}
+
+/* Bottom engraved button plaque */
+
+.royal-settings-fullscreen-art .royal-settings-footer {
+    position: absolute;
+
+    top: 799px;
+    left: 506px;
+
+    width: 660px;
+    height: 49px;
+
+    flex-direction: row;
+
+    align-items: center;
+    justify-content: center;
+
+    padding: 0;
+    margin: 0;
+
+    border-width: 0;
+}
+
+.royal-settings-fullscreen-art .royal-settings-action {
+    flex-grow: 1;
+    flex-basis: 0;
+
+    min-width: 0;
+
+    height: 45px;
+
+    margin: 0 8px;
+
+    background-color: rgb(61, 49, 33);
+
+    color: rgb(247, 230, 185);
+
+    border-width: 2px;
+    border-color: rgb(175, 140, 74);
+
+    border-radius: 3px;
+
+    font-size: 21px;
+}
+
+.royal-settings-fullscreen-art .royal-settings-apply {
+    background-color: rgb(156, 112, 44);
+
+    color: rgb(255, 244, 216);
+
+    border-color: rgb(232, 193, 112);
+}
+
+.royal-settings-fullscreen-art .royal-settings-action:hover {
+    background-color: rgb(118, 89, 42);
+}
+
+.royal-settings-fullscreen-art .royal-settings-action:focus,
+.royal-settings-fullscreen-art .royal-settings-choice:focus {
+    border-color: rgb(255, 224, 157);
+}
+
+
+/* CEYLON - Safe Display Confirmation */
+
+.royal-display-confirm-overlay {
+    position: absolute;
+
+    top: 0;
+    bottom: 0;
+    left: 0;
+    right: 0;
+
+    align-items: center;
+    justify-content: center;
+
+    background-color: rgba(0, 0, 0, 0.70);
+}
+
+.royal-display-confirm-window {
+    width: 620px;
+
+    padding: 36px;
+
+    background-color: rgb(34, 28, 20);
+
+    border-width: 2px;
+    border-color: rgb(192, 150, 72);
+
+    border-radius: 3px;
+}
+
+.royal-display-confirm-title {
+    font-size: 28px;
+
+    color: rgb(248, 222, 160);
+
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+
+    white-space: normal;
+}
+
+.royal-display-confirm-countdown {
+    color: rgb(230, 211, 175);
+
+    font-size: 20px;
+
+    margin-top: 22px;
+    margin-bottom: 28px;
+
+    -unity-text-align: middle-center;
+    white-space: normal;
+}
+
+.royal-display-confirm-buttons {
+    flex-direction: row;
+    justify-content: center;
+}
+
+/* Compact rows for additional settings */
+
+.royal-settings-fullscreen-art .royal-settings-row {
+    min-height: 42px;
+
+    margin: 1px 0;
+    padding: 2px 4px;
+}
+
+.royal-settings-fullscreen-art .royal-settings-choice {
+    min-height: 33px;
+
+    padding: 2px 4px;
+}
+
+
+
+/* CEYLON - Royal Pillar Scrollbar */
+
+.royal-pillar-scroll {
+    position: absolute;
+
+    left: 1335px;
+    top: 307px;
+
+    width: 24px;
+    height: 398px;
+
+    margin: 0;
+    padding: 0;
+
+    background-color: rgba(0, 0, 0, 0);
+}
+
+.royal-pillar-scroll .unity-base-field__input {
+    flex-grow: 1;
+
+    margin: 0;
+    padding: 0;
+
+    background-color: rgba(0, 0, 0, 0);
+}
+
+.royal-pillar-scroll .unity-base-slider__tracker {
+    width: 7px;
+
+    background-color: rgba(33, 26, 17, 0.88);
+
+    border-width: 1px;
+    border-color: rgb(179, 140, 69);
+
+    border-radius: 4px;
+}
+
+.royal-pillar-scroll .unity-base-slider__dragger {
+    width: 18px;
+    height: 46px;
+
+    background-color: rgb(179, 133, 61);
+
+    border-width: 2px;
+    border-color: rgb(246, 213, 145);
+
+    border-radius: 6px;
+}
+
+.royal-pillar-scroll .unity-base-slider__dragger:hover {
+    background-color: rgb(230, 185, 96);
+}
+
+.royal-pillar-scroll .unity-base-slider__dragger:active {
+    background-color: rgb(255, 219, 139);
+}
+
+
+
+/* CEYLON - Pillar Scrollbar Alignment */
+
+.royal-pillar-scroll {
+    left: 1405px;
+    top: 307px;
+
+    width: 24px;
+    height: 398px;
+
+    background-color: rgba(0, 0, 0, 0);
+}
+
+.royal-pillar-scroll-track {
+    position: absolute;
+
+    left: 1413px;
+    top: 307px;
+
+    width: 8px;
+    height: 398px;
+
+    background-color: rgba(30, 23, 15, 0.85);
+
+    border-width: 1px;
+    border-color: rgb(192, 151, 78);
+
+    border-radius: 4px;
+}
+
+.royal-pillar-scroll .unity-base-slider__dragger {
+    width: 18px;
+    height: 46px;
+
+    background-color: rgb(179, 133, 61);
+
+    border-width: 2px;
+    border-color: rgb(246, 213, 145);
+
+    border-radius: 6px;
+}
+
+
+
+/* CEYLON - Pillar Scrollbar Final Polish */
+
+.royal-pillar-scroll {
+    left: 1395px;
+    top: 307px;
+
+    width: 34px;
+    height: 398px;
+}
+
+.royal-pillar-scroll-track {
+    left: 1402px;
+    top: 307px;
+
+    width: 20px;
+    height: 398px;
+
+    background-color: rgb(48, 35, 22);
+
+    border-width: 2px;
+    border-color: rgb(183, 143, 75);
+
+    border-radius: 5px;
+}
+
+.royal-pillar-scroll .unity-base-slider__tracker {
+    width: 10px;
+
+    background-color: rgba(0, 0, 0, 0);
+
+    border-width: 0;
+}
+
+.royal-pillar-scroll .unity-base-slider__dragger {
+    width: 28px;
+    height: 48px;
+
+    background-color: rgb(193, 147, 67);
+
+    border-width: 2px;
+    border-color: rgb(255, 223, 154);
+
+    border-radius: 5px;
+}
+
+.royal-pillar-scroll .unity-base-slider__dragger:hover {
+    background-color: rgb(233, 187, 98);
+}
+
+.royal-pillar-scroll .unity-base-slider__dragger:active {
+    background-color: rgb(255, 221, 143);
+}
+
+
+/* CEYLON - Categorized Royal Settings */
+
+.royal-settings-section {
+    margin-bottom: 22px;
+
+    flex-shrink: 0;
+}
+
+.royal-settings-category-title {
+    color: rgb(239, 197, 113);
+
+    font-size: 23px;
+
+    -unity-font-style: bold;
+
+    padding-top: 8px;
+    padding-bottom: 8px;
+
+    margin-bottom: 9px;
+
+    border-bottom-width: 1px;
+    border-bottom-color: rgb(192, 149, 75);
+}
+
+.royal-settings-fullscreen-art .royal-settings-row {
+    min-height: 46px;
+
+    margin-top: 3px;
+    margin-bottom: 3px;
+
+    padding: 4px;
+}
+
+.royal-settings-fullscreen-art .royal-settings-label {
+    font-size: 21px;
+}
+
+.royal-settings-fullscreen-art .royal-settings-choice {
+    min-height: 35px;
+}
+
+.royal-settings-fullscreen-art .royal-settings-choice-check {
+    width: 24px;
+    height: 24px;
+
+    border-width: 2px;
+
+    background-color: rgb(38, 31, 22);
+    border-color: rgb(163, 131, 72);
+}
+
+.royal-settings-fullscreen-art
+.royal-settings-choice-selected
+.royal-settings-choice-check {
+    background-image: url("../Assets/Ceylon_Royal_Tick.png");
+
+    border-color: rgb(237, 194, 106);
+}
+
+/* Precisely adjusted pillar positioning */
+
+.royal-pillar-scroll {
+    left: 1389px;
+    top: 307px;
+
+    width: 34px;
+    height: 398px;
+}
+
+.royal-pillar-scroll-track {
+    left: 1396px;
+    top: 307px;
+
+    width: 20px;
+    height: 398px;
+}
+
+
+
+/* CEYLON - Simple Cursor Mode */
+
+.ceylon-simple-cursor,
+.ceylon-simple-cursor *,
+.ceylon-simple-cursor Button:hover,
+.ceylon-simple-cursor Button:hover *,
+.ceylon-simple-cursor Button:disabled:hover,
+.ceylon-simple-cursor Button:disabled * {
+    cursor: url("../../Cursors/Assets/General/Ceylon_Simple_Default.png") 4 4;
+}
+
+.ceylon-simple-cursor.ceylon-cursor-loading,
+.ceylon-simple-cursor.ceylon-cursor-loading *,
+.ceylon-simple-cursor.ceylon-cursor-loading Button:hover,
+.ceylon-simple-cursor.ceylon-cursor-loading Button:hover * {
+    cursor: url("../../Cursors/Assets/General/Ceylon_Royal_Loading.png") 24 24;
+}
+

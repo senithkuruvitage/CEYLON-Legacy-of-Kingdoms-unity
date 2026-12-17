@@ -1,3 +1,4 @@
+using Unity.Scripting.LifecycleManagement;
 using System;
 using System.Collections;
 using UnityEngine;
@@ -5,7 +6,8 @@ using Unity.Localization;
 
 namespace Ceylon.Core
 {
-    public sealed class LocalizationManager : MonoBehaviour
+    [AutoStaticsCleanup]
+    public sealed partial class LocalizationManager : MonoBehaviour
     {
         public static LocalizationManager Instance
         {

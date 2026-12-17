@@ -1,3 +1,4 @@
+using Unity.Scripting.LifecycleManagement;
 using System;
 using System.IO;
 using UnityEngine;
@@ -6,7 +7,8 @@ using Ceylon.Core;
 
 namespace Ceylon.EditorTools
 {
-    public static class CoreIntegrationTest
+    [AutoStaticsCleanup]
+    public static partial class CoreIntegrationTest
     {
         private static int passed;
         private static int failed;

@@ -1,10 +1,12 @@
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 
 namespace Ceylon.Core
 {
-    public sealed class PerformanceManager : MonoBehaviour
+    [AutoStaticsCleanup]
+    public sealed partial class PerformanceManager : MonoBehaviour
     {
         public static PerformanceManager Instance
         {

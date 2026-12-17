@@ -267,6 +267,11 @@ GameObject:
   - component: {fileID: 1310007620}
   - component: {fileID: 1310007619}
   - component: {fileID: 1310007621}
+  - component: {fileID: 1310007622}
+  - component: {fileID: 1310007623}
+  - component: {fileID: 1310007624}
+  - component: {fileID: 1310007625}
+  - component: {fileID: 1310007626}
   m_Layer: 0
   m_Name: Main Menu UI
   m_TagString: Untagged
@@ -325,6 +330,100 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0ec246828bd832ba59c592b5adb67c7f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Ceylon.UI.MainMenuController
+  enableAnimations: 1
+  royalSettingsStyles: {fileID: 7433441132597879392, guid: 40211fa665b303dc4a13c6877edca4b3, type: 3}
+--- !u!114 &1310007622
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1310007618}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 85be19b2c04084289b8608b2756c003d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Ceylon.UI.CinematicBackgroundController
+  enableMotion: 1
+  zoomAmount: 0.025
+  zoomDuration: 45
+  parallaxStrength: 8
+  smoothing: 2
+  enableLighting: 1
+--- !u!114 &1310007623
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1310007618}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 488a9a9d61e316b5aae182cccb2fa714, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Ceylon.UI.CinematicOceanRenderer
+  oceanMaterial: {fileID: 2100000, guid: a5a3782aff8027b63b384c1743db88e3, type: 2}
+  enableOceanAnimation: 1
+  renderWidth: 1280
+  animationFrameRate: 30
+--- !u!114 &1310007624
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1310007618}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b1363923bbc2338a2b775d492ac2bcb8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Ceylon.UI.MainMenuAudioController
+  mainTheme: {fileID: 0}
+  musicVolume: 0.65
+  oceanAmbience: {fileID: 8300000, guid: dcc6c6089652fa21d8356d768c73228f, type: 3}
+  windAmbience: {fileID: 8300000, guid: 3e10bedae1f0532c89dd94b309a3eab4, type: 3}
+  shipAmbience: {fileID: 8300000, guid: 5062bcb187cc4207a83bbb5a2cc4ecc4, type: 3}
+  templeBell: {fileID: 8300000, guid: 050b77e0aeaf6685f873b302657cdae1, type: 3}
+  oceanVolume: 0.095
+  windVolume: 0.09
+  shipVolume: 0.06
+  templeVolume: 0.12
+  hoverSound: {fileID: 8300000, guid: 435f58bde4c035cc88735bb3d7e3f80f, type: 3}
+  clickSound: {fileID: 8300000, guid: f1ecfbeb92b6894dfbbca41ac7f1a0b9, type: 3}
+  transitionSound: {fileID: 8300000, guid: d09575405b412305c8069a2c2b2dc5b4, type: 3}
+  hoverVolume: 0.15
+  clickVolume: 0.25
+  transitionVolume: 0.25
+  fadeDuration: 3
+  pauseWhenUnfocused: 1
+  templeBellInterval: {x: 35, y: 80}
+--- !u!114 &1310007625
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1310007618}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d377d7347326297aea69d05b1e4536fb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Ceylon.UI.CursorManager
+--- !u!114 &1310007626
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1310007618}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 01993ccfc2c67a1e3a9e58cdf2b6b147, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Ceylon.UI.CinematicScreenTransition
+  fadeInOnStart: 1
+  fadeInDuration: 0.7
+  fadeOutDuration: 0.6
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

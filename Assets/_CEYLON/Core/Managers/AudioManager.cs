@@ -1,8 +1,10 @@
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
 namespace Ceylon.Core
 {
-    public sealed class AudioManager : MonoBehaviour
+    [AutoStaticsCleanup]
+    public sealed partial class AudioManager : MonoBehaviour
     {
         public static AudioManager Instance { get; private set; }
 
