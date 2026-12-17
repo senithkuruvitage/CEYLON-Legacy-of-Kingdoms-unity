@@ -1,10 +1,12 @@
+using Unity.Scripting.LifecycleManagement;
 using System;
 using System.IO;
 using UnityEngine;
 
 namespace Ceylon.Core
 {
-    public sealed class SettingsManager : MonoBehaviour
+    [AutoStaticsCleanup]
+    public sealed partial class SettingsManager : MonoBehaviour
     {
         public static SettingsManager Instance
         {
@@ -42,6 +44,12 @@ namespace Ceylon.Core
         private void Start()
         {
             ApplySettings();
+
+            ApplyDisplaySettings(
+                Settings.screenWidth,
+                Settings.screenHeight,
+                Settings.fullscreen
+            );
         }
 
         public void LoadSettings()
@@ -50,10 +58,19 @@ namespace Ceylon.Core
             {
                 if (File.Exists(SettingsPath))
                 {
-                    Settings = JsonUtility.FromJson<GameSettings>(
-                        File.ReadAllText(SettingsPath)
-                    ) ?? new GameSettings();
+                    Settings = new GameSettings();
+
+                    JsonUtility.FromJsonOverwrite(
+                        File.ReadAllText(SettingsPath),
+                        Settings
+                    );
                 }
+
+                if (Settings.screenWidth <= 0)
+                    Settings.screenWidth = 1280;
+
+                if (Settings.screenHeight <= 0)
+                    Settings.screenHeight = 720;
 
                 Debug.Log("[CEYLON] Settings loaded.");
             }
@@ -103,9 +120,37 @@ namespace Ceylon.Core
             AudioListener.volume =
                 Mathf.Clamp01(Settings.masterVolume);
 
+            AudioListener.pause = Settings.muted;
+
             SettingsChanged?.Invoke();
 
             Debug.Log("[CEYLON] Settings applied.");
+        }
+
+        public void ApplyDisplaySettings(
+            int width,
+            int height,
+            bool fullscreen)
+        {
+            width = Mathf.Max(640, width);
+            height = Mathf.Max(360, height);
+
+            var mode = fullscreen
+                ? FullScreenMode.FullScreenWindow
+                : FullScreenMode.Windowed;
+
+            if (!Application.isEditor)
+            {
+                Screen.SetResolution(
+                    width,
+                    height,
+                    mode
+                );
+            }
+
+            Debug.Log(
+                $"[CEYLON] Display: {width}x{height}, {mode}"
+            );
         }
 
         public void SetGraphicsPreset(GraphicsPreset preset)
@@ -122,6 +167,87 @@ namespace Ceylon.Core
             };
 
             ApplySettings();
+            SaveSettings();
+        }
+
+
+        // Advanced Audio Settings
+
+        public void SetMasterVolume(float volume)
+        {
+            Settings.masterVolume = Mathf.Clamp01(volume);
+            CommitAudioSettings();
+        }
+
+        public void SetMusicVolume(float volume)
+        {
+            Settings.musicVolume = Mathf.Clamp01(volume);
+            CommitAudioSettings();
+        }
+
+        public void SetAmbienceVolume(float volume)
+        {
+            Settings.ambienceVolume = Mathf.Clamp01(volume);
+            CommitAudioSettings();
+        }
+
+        public void SetEffectsVolume(float volume)
+        {
+            Settings.effectsVolume = Mathf.Clamp01(volume);
+            CommitAudioSettings();
+        }
+
+        public void SetAudioVolumes(
+            float master,
+            float music,
+            float ambience,
+            float effects)
+        {
+            Settings.masterVolume = Mathf.Clamp01(master);
+            Settings.musicVolume = Mathf.Clamp01(music);
+            Settings.ambienceVolume = Mathf.Clamp01(ambience);
+            Settings.effectsVolume = Mathf.Clamp01(effects);
+
+            CommitAudioSettings();
+        }
+
+        public void SetMuted(bool muted)
+        {
+            Settings.muted = muted;
+
+            AudioListener.pause = muted;
+
+            SaveSettings();
+        }
+
+        public bool IsMuted()
+        {
+            return Settings.muted;
+        }
+
+        public void ResetAudioSettings()
+        {
+            GameSettings defaults = new GameSettings();
+
+            Settings.masterVolume = defaults.masterVolume;
+            Settings.musicVolume = defaults.musicVolume;
+            Settings.ambienceVolume = defaults.ambienceVolume;
+            Settings.effectsVolume = defaults.effectsVolume;
+
+            Settings.muted = false;
+
+            AudioListener.pause = false;
+
+            CommitAudioSettings();
+        }
+
+        private void CommitAudioSettings()
+        {
+            AudioListener.volume =
+                Mathf.Clamp01(Settings.masterVolume);
+
+            SettingsChanged?.Invoke();
+
             SaveSettings();
         }
 

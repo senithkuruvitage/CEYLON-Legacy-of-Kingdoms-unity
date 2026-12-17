@@ -1,10 +1,12 @@
+using Unity.Scripting.LifecycleManagement;
 using System;
 using System.IO;
 using UnityEngine;
 
 namespace Ceylon.Core
 {
-    public sealed class SaveManager : MonoBehaviour
+    [AutoStaticsCleanup]
+    public sealed partial class SaveManager : MonoBehaviour
     {
         public static SaveManager Instance { get; private set; }
 

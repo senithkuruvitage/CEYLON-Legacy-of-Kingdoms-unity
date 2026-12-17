@@ -1,10 +1,12 @@
+using Unity.Scripting.LifecycleManagement;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
 
 namespace Ceylon.Core
 {
-    public sealed class CampaignManager : MonoBehaviour
+    [AutoStaticsCleanup]
+    public sealed partial class CampaignManager : MonoBehaviour
     {
         public static CampaignManager Instance
         {
