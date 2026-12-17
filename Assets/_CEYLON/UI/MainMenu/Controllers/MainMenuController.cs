@@ -274,9 +274,99 @@ namespace Ceylon.UI
             ShowStatus(Translate("Continue Game — coming soon", "ක්‍රීඩාව ඉදිරියට ගෙනයෑම — ළඟදීම", "விளையாட்டைத் தொடருதல் — விரைவில்"));
         }
 
+        [Header("Royal Game Mode Interface")]
+        [SerializeField]
+        private StyleSheet royalGameModeStyles;
+
+        private RoyalGameModePanel gameModePanel;
+
+        [Header("Historical Atlas Interface")]
+        [SerializeField]
+        private StyleSheet historicalAtlasStyles;
+
+        private HistoricalAtlasPanel historicalAtlasPanel;
+
+        private bool OpenHistoricalAtlas()
+        {
+            if (historicalAtlasPanel != null &&
+                historicalAtlasPanel.IsOpen)
+            {
+                return true;
+            }
+
+            if (historicalAtlasStyles == null ||
+                CampaignManager.Instance == null)
+            {
+                Debug.LogWarning(
+                    "[CEYLON ATLAS] Atlas dependencies unavailable."
+                );
+
+                return false;
+            }
+
+            if (!root.styleSheets.Contains(historicalAtlasStyles))
+                root.styleSheets.Add(historicalAtlasStyles);
+
+            historicalAtlasPanel = new HistoricalAtlasPanel(
+                root,
+                Translate,
+                () => gameModePanel?.SetCovered(false)
+            );
+
+            historicalAtlasPanel.Open();
+
+            if (!historicalAtlasPanel.IsOpen)
+                return false;
+
+            gameModePanel?.SetCovered(true);
+
+            return true;
+        }
+
+
         private void NewCampaign()
         {
-            ShowStatus(Translate("Campaign Selection — coming soon", "රාජධානිය තෝරාගැනීම — ළඟදීම", "இராச்சியத் தேர்வு — விரைவில்"));
+            if (dialog != null)
+                return;
+
+            if (settingsPanel != null && settingsPanel.IsOpen)
+                return;
+
+            if (gameModePanel != null && gameModePanel.IsOpen)
+                return;
+
+            if (GameModeManager.Instance == null)
+            {
+                ShowStatus("Game Mode Manager unavailable.");
+                return;
+            }
+
+            if (royalGameModeStyles == null)
+            {
+                ShowStatus("Royal Game Mode stylesheet is not assigned.");
+                return;
+            }
+
+            if (!root.styleSheets.Contains(royalGameModeStyles))
+                root.styleSheets.Add(royalGameModeStyles);
+
+            gameModePanel = new RoyalGameModePanel(
+                root,
+                menuScreen,
+                Translate,
+                enableAnimations,
+                () =>
+                {
+                    RefreshContinueButton();
+
+                    root?.Q<Button>(
+                        "new-campaign-button"
+                    )?.Focus();
+                },
+                OpenHistoricalAtlas
+            );
+
+            gameModePanel.Open();
         }
 
         private void LoadGame()
@@ -339,6 +429,10 @@ namespace Ceylon.UI
 
         private void OpenSettings()
         {
+            if (gameModePanel != null && gameModePanel.IsOpen)
+                return;
+
+
             if (dialog != null)
                 return;
 
@@ -436,7 +530,7 @@ namespace Ceylon.UI
                     labels = new[]
                     {
                         "ක්‍රීඩාව ඉදිරියට ගෙනයන්න",
-                        "නව රාජධානිය",
+                        "නව ක්‍රීඩාව",
                         "සුරැකි ක්‍රීඩා",
                         "සැකසුම්",
                         "ඓතිහාසික විශ්වකෝෂය",
@@ -449,7 +543,7 @@ namespace Ceylon.UI
                     labels = new[]
                     {
                         "விளையாட்டைத் தொடரவும்",
-                        "புதிய இராச்சியம்",
+                        "புதிய விளையாட்டு",
                         "சேமித்த விளையாட்டுகள்",
                         "அமைப்புகள்",
                         "வரலாற்றுக் கலைக்களஞ்சியம்",
@@ -462,7 +556,7 @@ namespace Ceylon.UI
                     labels = new[]
                     {
                         "Continue Game",
-                        "New Campaign",
+                        "New Game",
                         "Load Game",
                         "Settings",
                         "Historical Encyclopedia",
@@ -784,6 +878,22 @@ namespace Ceylon.UI
         private void KeyboardNavigationHandler(KeyDownEvent evt)
         {
 
+            if (historicalAtlasPanel != null &&
+                historicalAtlasPanel.IsOpen)
+            {
+                historicalAtlasPanel.HandleKeyboard(evt);
+                return;
+            }
+
+
+            if (gameModePanel != null &&
+                gameModePanel.IsOpen)
+            {
+                gameModePanel.HandleKeyboard(evt);
+                return;
+            }
+
+
             if (settingsPanel != null &&
                 settingsPanel.IsOpen)
             {
@@ -883,6 +993,12 @@ namespace Ceylon.UI
             }
 
             presentationSettings = null;
+
+            historicalAtlasPanel?.Close(false);
+            historicalAtlasPanel = null;
+
+            gameModePanel?.Close(false);
+            gameModePanel = null;
 
             settingsPanel?.Close(false);
             settingsPanel = null;

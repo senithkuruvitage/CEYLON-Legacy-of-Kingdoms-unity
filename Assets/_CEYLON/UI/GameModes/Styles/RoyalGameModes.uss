@@ -1,0 +1,608 @@
+/* CEYLON — Royal Game Mode Selection */
+
+.royal-modes-overlay {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    right: 0;
+
+    align-items: center;
+    justify-content: center;
+
+    background-color: rgb(0, 0, 0);
+
+    opacity: 1;
+    transition-property: opacity;
+    transition-duration: 450ms;
+    transition-timing-function: ease-out;
+}
+
+.royal-modes-hidden {
+    opacity: 0;
+}
+
+.royal-modes-artwork {
+    position: relative;
+
+    width: 1672px;
+    height: 941px;
+    flex-shrink: 0;
+
+    background-image: url("../Assets/Backgrounds/Ceylon_GameMode_BG_v5.png");
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
+}
+
+/* Game branding */
+
+.royal-modes-brand {
+    position: absolute;
+
+    left: 34.5%;
+    top: 4.5%;
+    width: 31%;
+    height: 8%;
+
+    color: rgb(244, 219, 158);
+
+    font-size: 29px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+
+    white-space: normal;
+}
+
+/* Screen heading */
+
+.royal-modes-heading {
+    position: absolute;
+
+    left: 19%;
+    top: 15.5%;
+    width: 62%;
+    height: 7.5%;
+
+    color: rgb(245, 225, 179);
+
+    font-size: 43px;
+    letter-spacing: 3px;
+
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+}
+
+/* Mode information */
+
+.royal-mode-card {
+    position: absolute;
+
+    top: 66%;
+    width: 40%;
+    height: 21%;
+
+    align-items: center;
+    justify-content: center;
+}
+
+.royal-mode-historical {
+    left: 8.7%;
+}
+
+.royal-mode-free {
+    left: 51%;
+}
+
+.royal-mode-title {
+    width: 100%;
+    height: 46px;
+
+    color: rgb(244, 220, 160);
+
+    font-size: 34px;
+
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+}
+
+.royal-mode-description {
+    width: 95%;
+    min-height: 49px;
+
+    margin-top: 5px;
+    margin-bottom: 15px;
+
+    color: rgb(229, 218, 192);
+
+    font-size: 21px;
+
+    white-space: normal;
+
+    -unity-text-align: middle-center;
+}
+
+/* Royal buttons */
+
+.royal-mode-action {
+    width: 340px;
+    height: 54px;
+
+    margin-top: 7px;
+
+    background-color: rgb(104, 76, 33);
+    color: rgb(255, 236, 189);
+
+    border-width: 2px;
+    border-color: rgb(181, 141, 65);
+
+    border-radius: 3px;
+
+    font-size: 23px;
+    -unity-font-style: bold;
+
+    transition-property: background-color, border-color, color;
+    transition-duration: 180ms;
+}
+
+.royal-mode-action:hover {
+    background-color: rgb(157, 115, 46);
+    border-color: rgb(244, 218, 155);
+    color: rgb(255, 249, 225);
+}
+
+.royal-mode-action:focus {
+    border-color: rgb(255, 221, 140);
+}
+
+.royal-mode-action:active {
+    background-color: rgb(81, 58, 24);
+}
+
+/* Footer */
+
+.royal-mode-back {
+    position: absolute;
+
+    left: 4%;
+    top: 92%;
+
+    width: 195px;
+    height: 45px;
+
+    margin: 0;
+
+    background-color: rgb(44, 36, 25);
+    color: rgb(244, 220, 160);
+
+    border-width: 2px;
+    border-color: rgb(181, 141, 65);
+    border-radius: 3px;
+
+    font-size: 23px;
+    -unity-font-style: bold;
+}
+
+.royal-mode-back:hover {
+    background-color: rgb(112, 82, 34);
+    border-color: rgb(244, 218, 155);
+}
+
+.royal-mode-back:focus {
+    border-color: rgb(255, 221, 140);
+}
+
+.royal-mode-status {
+    position: absolute;
+
+    left: 65%;
+    top: 91%;
+    width: 31%;
+    height: 7%;
+
+    color: rgb(237, 206, 131);
+
+    white-space: normal;
+    font-size: 19px;
+
+    -unity-text-align: middle-center;
+}
+
+
+/* CEYLON — Shared Atlas Frame Layout */
+
+.royal-modes-heading {
+    left: 29%;
+    top: 2%;
+    width: 42%;
+    height: 8%;
+
+    font-size: 38px;
+    letter-spacing: 1px;
+}
+
+.royal-mode-card {
+    top: 62.5%;
+    height: 21.5%;
+}
+
+.royal-mode-historical {
+    left: 8.7%;
+}
+
+.royal-mode-free {
+    left: 51%;
+}
+
+.royal-mode-back {
+    left: 9%;
+    top: 90%;
+
+    width: 195px;
+    height: 48px;
+}
+
+.royal-mode-status {
+    top: 89%;
+    height: 7%;
+}
+
+
+/* CEYLON CIVILIZATION PAGE — reuse the original historical atlas artwork */
+.royal-modes-artwork.royal-civilization-background {
+    background-image: url("../../HistoricalAtlas/Assets/Backgrounds/Ceylon_HistoricalAtlas_BG.png");
+}
+.civ-heading {
+    position: absolute;
+    left: 476px; top: 12px; width: 720px; height: 92px;
+    font-size: 36px; color: #F4DDA5;
+    -unity-font-style: bold; -unity-text-align: middle-center;
+}
+.civ-list {
+    position: absolute; left: 137px; top: 176px;
+    width: 326px; height: 609px;
+}
+.civ-list-title {
+    height: 52px; color: #F4DDA5; font-size: 27px;
+    -unity-font-style: bold; -unity-text-align: middle-center;
+}
+.civ-choice, .civ-footer-button {
+    background-color: #302A1E;
+    color: #EADCB9; border-color: #8C7446;
+    border-left-width: 2px; border-right-width: 2px;
+    border-top-width: 2px; border-bottom-width: 2px;
+    border-radius: 3px; font-size: 23px;
+    -unity-text-align: middle-center;
+    white-space: normal;
+}
+.civ-choice {
+    height: 65px; margin-left: 4px; margin-right: 4px;
+    margin-top: 8px; margin-bottom: 8px;
+}
+.civ-choice:hover, .civ-footer-button:hover,
+.civ-choice:focus, .civ-footer-button:focus {
+    background-color: #554026;
+    border-color: #E1BD73;
+}
+.civ-choice.civ-selected {
+    background-color: #765321; border-color: #F0CB78;
+    color: #FFF1CD;
+}
+.civ-map {
+    position: absolute; left: 497px; top: 168px;
+    width: 541px; height: 623px;
+    background-color: #10363A;
+    justify-content: center; align-items: center;
+}
+.civ-map.civ-map-island {
+    background-image: url("../../HistoricalAtlas/Assets/Maps/SriLanka_TerrainMap.png");
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+}
+.civ-map-notice, .civ-art-notice {
+    width: 90%; white-space: normal; color: #CDBD98;
+    font-size: 23px; -unity-text-align: middle-center;
+}
+.civ-preview {
+    position: absolute; left: 1085px; top: 189px;
+    width: 444px; height: 272px; background-color: #201E17;
+    background-size: cover; background-position: center;
+    background-repeat: no-repeat;
+    justify-content: center; align-items: center;
+}
+.civ-selected-title {
+    position: absolute; left: 1080px; top: 484px;
+    width: 455px; height: 92px; white-space: normal;
+    font-size: 31px; color: #F4DDA5;
+    -unity-font-style: bold; -unity-text-align: middle-center;
+}
+.civ-state {
+    position: absolute; left: 1080px; top: 592px;
+    width: 455px; height: 148px; white-space: normal;
+    font-size: 23px; color: #D1BF99;
+    -unity-text-align: middle-center;
+}
+.civ-footer-button {
+    position: absolute; top: 841px; height: 56px; width: 213px;
+    font-size: 25px; -unity-font-style: bold;
+}
+.civ-back { left: 143px; }
+.civ-continue { left: 1310px; background-color: #765321; }
+.civ-footer-status {
+    position: absolute; left: 380px; top: 828px;
+    width: 900px; height: 84px; white-space: normal;
+    color: #F4DDA5; font-size: 22px;
+    -unity-text-align: middle-center;
+}
+
+/* CEYLON CREATE KINGDOM V2 */
+/* Original historical-atlas texture and title plaque are reused untouched. */
+.ck-left {
+    position:absolute; left:136px; top:177px; width:330px; height:609px;
+    padding:6px; color:#E8D7AE;
+}
+.ck-left .unity-scroll-view__content-container { flex-direction:column; }
+.ck-section {
+    color:#F4DDA5; font-size:24px; -unity-font-style:bold;
+    -unity-text-align:middle-center; height:45px; margin-bottom:5px;
+    border-bottom-width:1px; border-bottom-color:#A08750;
+}
+.ck-label { color:#E8D7AE; font-size:21px; white-space:normal; margin-top:7px; }
+.ck-button, .ck-back, .ck-reset, .ck-create, .ck-emblem, .ck-team, .ck-remove {
+    color:#F3E1B8; background-color:#302A20;
+    border-color:#927645;
+    border-left-width:1px; border-right-width:1px;
+    border-top-width:1px; border-bottom-width:1px;
+    border-radius:2px; font-size:21px; white-space:normal;
+    -unity-text-align:middle-center;
+}
+.ck-button { min-height:38px; margin-top:4px; margin-bottom:4px; }
+.ck-button:hover,.ck-button:focus,.ck-back:hover,.ck-reset:hover,.ck-create:hover,.ck-team:hover,.ck-remove:hover,.ck-emblem:hover {
+    background-color:#58452A; border-color:#E1BD73;
+}
+.ck-button.ck-active { background-color:#765321; border-color:#E1BD73; }
+.ck-input, .ck-dropdown { min-height:41px; margin-top:4px; margin-bottom:4px; color:#E8D7AE; font-size:22px; }
+.ck-input .unity-base-field__input, .ck-dropdown .unity-base-field__input {
+    background-color:#29251C; color:#F4DDA5; border-color:#927645; border-radius:2px;
+}
+.ck-dropdown .unity-popup-field__text { color:#E8D7AE; }
+.ck-emblem-row { flex-direction:row; justify-content:space-between; margin-top:5px; }
+.ck-emblem { width:62px; height:48px; font-size:34px; margin:1px; }
+.ck-flag {
+    align-self:center; width:180px; height:104px;
+    color:#E8C675; font-size:68px; -unity-text-align:middle-center;
+    margin-top:9px; margin-bottom:5px; border-color:#AC884A;
+    border-left-width:2px; border-right-width:2px;
+    border-top-width:2px; border-bottom-width:2px;
+}
+.ck-map-heading {
+    position:absolute; left:500px; top:178px; width:534px; height:48px;
+    color:#F4DDA5; font-size:28px; -unity-font-style:bold; -unity-text-align:middle-center;
+}
+.ck-map-viewport {
+    position:absolute; left:507px; top:231px; width:520px; height:492px;
+    background-color:#12373C; overflow:hidden;
+}
+.ck-world-graphic { position:absolute; width:520px; height:260px; left:0; top:116px; }
+.ck-marker {
+    position:absolute; width:24px; height:24px;
+    border-radius:12px; border-color:#F5DE9E;
+    border-left-width:2px; border-right-width:2px;
+    border-top-width:2px; border-bottom-width:2px;
+}
+.ck-map-missing {
+    position:absolute; top:216px; width:520px; color:#E6D2A1; font-size:22px;
+    -unity-text-align:middle-center;
+}
+.ck-map-title {
+    position:absolute; top:236px; left:508px; width:518px; height:54px;
+    font-size:26px; color:#F4DDA5; -unity-font-style:bold; -unity-text-align:middle-center;
+}
+.ck-region-note {
+    position:absolute; left:508px; top:710px; width:518px; height:76px;
+    color:#E5D0A1; font-size:22px; -unity-text-align:middle-center; white-space:normal;
+}
+.ck-right {
+    position:absolute; left:1081px; top:177px; width:449px; height:610px;
+    background-color:rgba(33,29,23,0.91); padding:10px;
+}
+.ck-tabs { flex-direction:row; }
+.ck-tabs > .ck-button { flex-grow:1; flex-basis:0; min-height:42px; }
+.ck-table-heading { color:#E3C98C; font-size:20px; height:36px; -unity-text-align:middle-center; }
+.ck-rows { flex-grow:1; flex-shrink:1; min-height:100px; }
+.ck-team-row { height:60px; flex-direction:row; align-items:center; border-bottom-width:1px; border-bottom-color:#5D4D32; }
+.ck-slot-name { flex-grow:1; flex-basis:0; color:#EADCB9; font-size:20px; white-space:normal; }
+.ck-team { width:43px; height:39px; }
+.ck-swatch { width:32px; height:32px; border-radius:3px; border-color:#E9D7A9; border-left-width:1px; border-right-width:1px; border-top-width:1px; border-bottom-width:1px; }
+.ck-remove { width:28px; height:35px; font-size:21px; }
+.ck-team-note { color:#E3C98C; white-space:normal; font-size:17px; height:44px; -unity-text-align:middle-center; }
+.ck-back,.ck-reset,.ck-create { position:absolute; top:862px; height:49px; font-size:22px; }
+.ck-back { left:140px; width:220px; }
+.ck-reset { left:690px; width:290px; }
+.ck-create { left:1245px; width:280px; background-color:#765321; }
+.ck-status { position:absolute; left:375px; top:818px; width:855px; height:40px; color:#F4DDA5; font-size:18px; -unity-text-align:middle-center; white-space:normal; }
+.ck-left .unity-scroller--vertical, .ck-rows .unity-scroller--vertical {
+    width:12px; background-color:#211D18;
+}
+.ck-left .unity-scroller--vertical .unity-base-slider__dragger,
+.ck-rows .unity-scroller--vertical .unity-base-slider__dragger { background-color:#AE8C4B; }
+
+/* CEYLON CREATE KINGDOM V3 — compact, no scrolling */
+.ck3-left, .ck3-right {
+    position:absolute; top:176px; height:610px;
+    padding:9px; color:#E8D7AE;
+}
+.ck3-left { left:137px; width:326px; }
+.ck3-right { left:1080px; width:450px; background-color:#29251E; }
+.ck3-section {
+    min-height:40px; color:#F4DDA5; font-size:24px;
+    -unity-font-style:bold; -unity-text-align:middle-center;
+    border-bottom-width:1px; border-bottom-color:#A08750; margin-bottom:4px;
+    white-space:normal;
+}
+.ck3-label {
+    color:#E8D7AE; font-size:20px; white-space:normal;
+    margin-top:4px; margin-bottom:1px;
+}
+.ck3-field {
+    height:34px; min-height:34px; margin:0px 0px 3px 0px;
+    color:#E8D7AE; font-size:20px;
+}
+.ck3-field .unity-base-field__input {
+    background-color:#282219; color:#F4DDA5; border-color:#947747;
+    border-radius:1px; border-left-width:1px; border-right-width:1px;
+    border-top-width:1px; border-bottom-width:1px;
+}
+.ck3-field .unity-popup-field__text { color:#E8D7AE; }
+.ck3-button,.ck3-back,.ck3-reset,.ck3-create,.ck3-emblem,.ck3-difficulty,.ck3-customize,.ck3-step,.ck3-toggle {
+    color:#F2E0B6; background-color:#302A20; border-color:#987A47;
+    border-left-width:1px; border-right-width:1px;
+    border-top-width:1px; border-bottom-width:1px;
+    border-radius:2px; font-size:20px; white-space:normal;
+    -unity-text-align:middle-center;
+}
+.ck3-button:hover,.ck3-button:focus,.ck3-back:hover,.ck3-reset:hover,.ck3-create:hover,
+.ck3-difficulty:hover,.ck3-customize:hover,.ck3-step:hover,.ck3-toggle:hover,.ck3-emblem:hover {
+    background-color:#5B4729; border-color:#E1BD73;
+}
+.ck3-active { background-color:#765321; border-color:#E1BD73; }
+.ck3-emblems { flex-direction:row; justify-content:space-between; }
+.ck3-emblem { width:65px; height:43px; margin:1px; font-size:29px; }
+.ck3-flag {
+    align-self:center; width:165px; height:91px; margin-top:7px; margin-bottom:3px;
+    color:#E8C675; font-size:57px; -unity-text-align:middle-center;
+    border-color:#AC884A; border-left-width:2px; border-right-width:2px;
+    border-top-width:2px; border-bottom-width:2px;
+}
+.ck3-palette { flex-direction:row; flex-wrap:wrap; justify-content:center; }
+.ck3-color {
+    width:37px; height:34px; margin:4px; border-radius:1px; border-color:#88764F;
+    border-left-width:1px; border-right-width:1px;
+    border-top-width:1px; border-bottom-width:1px;
+}
+.ck3-color.ck3-selected-color {
+    border-color:#F6E3A9; border-left-width:3px; border-right-width:3px;
+    border-top-width:3px; border-bottom-width:3px;
+}
+.ck3-map {
+    position:absolute; left:507px; top:174px; width:520px; height:260px;
+    background-color:#12373C; overflow:hidden;
+    border-color:#A1844D; border-left-width:1px; border-right-width:1px;
+    border-top-width:1px; border-bottom-width:1px;
+}
+.ck3-map-image { position:absolute; left:0; top:0; width:520px; height:260px; }
+.ck3-map-marker {
+    position:absolute; width:20px; height:20px; border-radius:10px;
+    border-color:#F5DE9E; border-left-width:2px; border-right-width:2px;
+    border-top-width:2px; border-bottom-width:2px; margin:0;
+}
+.ck3-map-error { position:absolute; left:0; top:110px; width:520px; color:#E6D2A1; font-size:22px; -unity-text-align:middle-center; }
+.ck3-team-settings {
+    position:absolute; left:499px; top:445px; width:538px; height:337px;
+    padding:10px; background-color:#2A261F;
+    border-color:#957947; border-left-width:1px; border-right-width:1px;
+    border-top-width:1px; border-bottom-width:1px; border-radius:3px;
+}
+.ck3-row { flex-direction:row; }
+.ck3-difficulty { flex-grow:1; flex-basis:0; height:40px; margin:2px; }
+.ck3-team-header,.ck3-count-row { flex-direction:row; align-items:center; }
+.ck3-team-header { height:34px; margin-top:4px; }
+.ck3-area { width:113px; color:#E8D7AE; font-size:20px; -unity-font-style:bold; -unity-text-align:middle-left; }
+.ck3-friend-header,.ck3-enemy-header { width:193px; font-size:21px; -unity-font-style:bold; -unity-text-align:middle-center; }
+.ck3-friend-header,.ck3-friend { color:#90B985; }
+.ck3-enemy-header,.ck3-enemy { color:#DE9385; }
+.ck3-count-row { height:53px; border-bottom-width:1px; border-bottom-color:#66543A; }
+.ck3-counter { width:193px; flex-direction:row; align-items:center; justify-content:center; }
+.ck3-count { width:65px; font-size:27px; -unity-font-style:bold; -unity-text-align:middle-center; margin:0; }
+.ck3-step { width:39px; height:34px; font-size:24px; margin:2px; }
+.ck3-step:disabled { opacity:0.32; }
+.ck3-customize { height:43px; margin-top:8px; font-size:22px; }
+.ck3-count-note { color:#D1BB8C; font-size:16px; white-space:normal; -unity-text-align:middle-center; }
+.ck3-toggle { height:36px; min-height:36px; margin-top:6px; font-size:20px; -unity-text-align:middle-left; }
+.ck3-rule {
+    color:#E2CA96; white-space:normal; font-size:18px; margin-top:12px;
+    min-height:66px; padding-top:7px; -unity-text-align:middle-center;
+    border-top-width:1px; border-top-color:#927645;
+}
+.ck3-back,.ck3-reset,.ck3-create { position:absolute; top:862px; height:49px; font-size:22px; }
+.ck3-back { left:140px; width:220px; }
+.ck3-reset { left:690px; width:290px; }
+.ck3-create { left:1245px; width:280px; background-color:#765321; }
+.ck3-status {
+    position:absolute; left:375px; top:818px; width:855px; height:40px;
+    color:#F4DDA5; font-size:18px; -unity-text-align:middle-center; white-space:normal;
+}
+
+/* CEYLON CREATE KINGDOM V4 — royal selectors and aligned footer */
+.ck3-left, .ck3-right { padding: 9px; }
+.ck3-section { min-height: 39px; font-size: 23px; margin-bottom: 3px; }
+.ck3-label { font-size: 20px; margin-top: 3px; margin-bottom: 3px; min-height: 24px; }
+.ck3-field {
+    height: 46px; min-height: 46px; margin: 0px 0px 3px 0px;
+    font-size: 21px;
+}
+.ck3-field .unity-base-field__input {
+    min-height: 44px; padding-left: 8px; padding-right: 8px;
+    padding-top: 3px; padding-bottom: 3px; font-size: 21px;
+    -unity-text-align: middle-left;
+}
+.ck4-cycle {
+    flex-direction: row; align-items: center;
+    height: 46px; min-height: 46px; margin-bottom: 3px;
+    background-color: #29251E; border-color: #927645;
+    border-left-width: 1px; border-right-width: 1px;
+    border-top-width: 1px; border-bottom-width: 1px;
+    border-radius: 2px; padding: 1px;
+}
+.ck4-value {
+    flex-grow: 1; flex-basis: 0; min-width: 0; height: 42px;
+    font-size: 20px; color: #E8D7AE; white-space: normal;
+    -unity-text-align: middle-center; margin: 0; padding: 1px;
+}
+.ck4-chevron {
+    width: 39px; min-width: 39px; height: 42px; margin: 0; padding: 0;
+    font-size: 37px; color: #E4C57F; background-color: rgba(0,0,0,0);
+    border-left-width: 0; border-right-width: 0;
+    border-top-width: 0; border-bottom-width: 0;
+    -unity-text-align: middle-center;
+}
+.ck4-chevron:hover, .ck4-chevron:focus { background-color: #5B4729; color: #FFF0C4; }
+.ck4-emblem-value { font-size: 31px; color: #E4C57F; }
+.ck3-flag { height: 84px; min-height: 84px; width: 158px; margin-top: 5px; margin-bottom: 3px; font-size: 52px; }
+.ck3-toggle { height: 39px; min-height: 39px; margin-top: 5px; padding-left: 8px; }
+.ck3-rule { margin-top: 8px; padding-top: 5px; min-height: 60px; font-size: 17px; }
+.ck3-team-settings { padding: 9px; }
+.ck3-team-header { height: 30px; margin-top: 2px; }
+.ck3-count-row { height: 49px; }
+.ck4-team-actions {
+    flex-direction: row; justify-content: center; align-items: center;
+    height: 44px; min-height: 44px; margin-top: 4px;
+}
+.ck4-action-link {
+    background-color: rgba(0,0,0,0); color: #E7C17B;
+    border-left-width: 0; border-right-width: 0;
+    border-top-width: 0; border-bottom-width: 0;
+    height: 42px; margin: 0 4px; padding: 0 12px;
+    -unity-font-style: bold; -unity-text-align: middle-center;
+    font-size: 22px; white-space: normal;
+}
+.ck4-action-link:hover, .ck4-action-link:focus { color: #FFF0C4; }
+.ck3-count-note { font-size: 16px; margin-top: 1px; }
+.ck3-status {
+    left: 360px; top: 808px; width: 952px; height: 28px;
+    font-size: 18px; margin: 0; padding: 0;
+}
+.ck3-back, .ck3-reset, .ck3-create {
+    top: 844px; height: 54px; width: 270px; margin: 0; padding: 2px 10px;
+    font-size: 23px; -unity-font-style: bold; -unity-text-align: middle-center;
+    background-color: #342B1E; color: #F2DDAA; border-color: #AE8B50;
+    border-left-width: 1px; border-right-width: 1px;
+    border-top-width: 1px; border-bottom-width: 1px; border-radius: 3px;
+}
+.ck3-back { left: 145px; }
+.ck3-reset { left: 701px; }
+.ck3-create { left: 1257px; background-color: #795822; border-color: #D4AF65; }
+.ck3-back:hover, .ck3-reset:hover, .ck3-create:hover,
+.ck3-back:focus, .ck3-reset:focus, .ck3-create:focus {
+    background-color: #967033; border-color: #F4D69A;
+}

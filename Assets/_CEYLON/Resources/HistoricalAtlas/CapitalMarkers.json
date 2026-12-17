@@ -1,0 +1,28 @@
+{
+  "capitals": [
+    {
+      "chapterId": "anuradhapura",
+      "latitude": 8.333333,
+      "longitude": 80.383333,
+      "source": "https://whc.unesco.org/en/list/200/",
+      "normalizedX": 0.3888114,
+      "normalizedY": 0.3947703
+    },
+    {
+      "chapterId": "polonnaruwa",
+      "latitude": 7.915833,
+      "longitude": 81.000556,
+      "source": "https://whc.unesco.org/en/list/201/",
+      "normalizedX": 0.5649129,
+      "normalizedY": 0.4909723
+    },
+    {
+      "chapterId": "kandy",
+      "latitude": 7.293611,
+      "longitude": 80.640278,
+      "source": "https://whc.unesco.org/en/list/450/",
+      "normalizedX": 0.462121,
+      "normalizedY": 0.6343472
+    }
+  ]
+}

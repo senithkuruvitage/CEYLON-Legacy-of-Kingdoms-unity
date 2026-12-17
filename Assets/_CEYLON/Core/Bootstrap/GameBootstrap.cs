@@ -23,6 +23,7 @@ namespace Ceylon.Core
             core.AddComponent<SaveManager>();
             core.AddComponent<LocalizationManager>();
             core.AddComponent<CampaignManager>();
+            core.AddComponent<GameModeManager>();
 
             manager.SetState(GameState.MainMenu);
 

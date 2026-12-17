@@ -1,0 +1,459 @@
+/* CEYLON — Historical Interactive Atlas */
+
+.atlas-overlay {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    right: 0;
+
+    background-color: black;
+
+    align-items: center;
+    justify-content: center;
+}
+
+.atlas-artwork {
+    position: relative;
+
+    width: 1672px;
+    height: 941px;
+    flex-shrink: 0;
+
+    background-image: url("../Assets/Backgrounds/Ceylon_HistoricalAtlas_BG.png");
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
+}
+
+.atlas-heading {
+    position: absolute;
+    left: 29%;
+    top: 2%;
+    width: 42%;
+    height: 8%;
+
+    color: rgb(245, 224, 167);
+    font-size: 38px;
+
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+}
+
+/* Chapter List */
+
+.atlas-chapter-container {
+    position: absolute;
+
+    left: 8%;
+    top: 18.5%;
+    width: 20%;
+    height: 65%;
+}
+
+.atlas-section-title {
+    color: rgb(241, 213, 146);
+    font-size: 27px;
+
+    margin-bottom: 12px;
+
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+}
+
+.atlas-chapter-list {
+    flex-grow: 1;
+    min-height: 0;
+}
+
+.atlas-chapter-button {
+    height: 53px;
+    min-height: 53px;
+
+    margin-top: 3px;
+    margin-bottom: 3px;
+
+    background-color: rgb(45, 39, 29);
+    color: rgb(231, 218, 190);
+
+    border-width: 1px;
+    border-color: rgb(139, 108, 59);
+    border-radius: 3px;
+
+    font-size: 22px;
+
+    white-space: normal;
+
+    -unity-text-align: middle-center;
+}
+
+.atlas-chapter-button:hover {
+    background-color: rgb(107, 78, 35);
+    border-color: rgb(239, 204, 126);
+}
+
+.atlas-chapter-selected {
+    background-color: rgb(144, 104, 38);
+    color: rgb(255, 242, 205);
+    border-color: rgb(255, 216, 133);
+}
+
+.atlas-chapter-locked {
+    color: rgb(177, 165, 140);
+}
+
+/* Geographic Map */
+
+.atlas-map-container {
+    position: absolute;
+
+    left: 29.7%;
+    top: 17.8%;
+    width: 32.6%;
+    height: 66.8%;
+
+    background-color: rgb(20, 57, 61);
+
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.atlas-map {
+    width: 500px;
+    height: 625px;
+
+    flex-shrink: 0;
+
+    background-image: url("../Assets/Maps/SriLanka_TerrainMap.png");
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
+}
+
+/* Campaign Artwork */
+
+.atlas-preview {
+    position: absolute;
+
+    left: 64.8%;
+    top: 19.6%;
+    width: 26.6%;
+    height: 29.7%;
+
+    background-color: rgb(28, 25, 21);
+
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+
+    align-items: center;
+    justify-content: center;
+}
+
+.atlas-preview-placeholder {
+    color: rgb(165, 150, 119);
+    font-size: 22px;
+
+    -unity-text-align: middle-center;
+}
+
+/* Campaign Information */
+
+.atlas-details {
+    position: absolute;
+
+    left: 64.6%;
+    top: 50.8%;
+    width: 27.2%;
+    height: 33%;
+}
+
+.atlas-campaign-title {
+    color: rgb(245, 220, 158);
+
+    font-size: 32px;
+
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+
+    white-space: normal;
+}
+
+.atlas-period {
+    color: rgb(203, 178, 119);
+    font-size: 19px;
+
+    margin-top: 4px;
+    margin-bottom: 10px;
+
+    -unity-text-align: middle-center;
+}
+
+.atlas-description-scroll {
+    flex-grow: 1;
+    min-height: 0;
+}
+
+.atlas-description {
+    color: rgb(234, 222, 196);
+    font-size: 22px;
+
+    white-space: normal;
+}
+
+.atlas-status {
+    min-height: 25px;
+
+    color: rgb(218, 190, 124);
+    font-size: 18px;
+
+    white-space: normal;
+
+    -unity-text-align: middle-center;
+}
+
+/* Footer and Era Navigation */
+
+.atlas-footer {
+    position: absolute;
+
+    left: 8.3%;
+    top: 88%;
+    width: 83.6%;
+    height: 8%;
+
+    flex-direction: row;
+
+    align-items: center;
+    justify-content: space-between;
+}
+
+.atlas-action {
+    min-height: 45px;
+
+    background-color: rgb(94, 69, 32);
+    color: rgb(248, 228, 177);
+
+    border-width: 1px;
+    border-color: rgb(186, 144, 65);
+    border-radius: 3px;
+
+    font-size: 21px;
+
+    -unity-font-style: bold;
+}
+
+.atlas-action:hover {
+    background-color: rgb(145, 104, 42);
+}
+
+.atlas-action:focus,
+.atlas-chapter-button:focus {
+    border-color: rgb(255, 219, 145);
+}
+
+.atlas-action:disabled {
+    opacity: 0.45;
+}
+
+.atlas-era-active {
+    background-color: rgb(151, 111, 45);
+    border-color: rgb(244, 215, 140);
+}
+
+.atlas-select-button {
+    min-height: 50px;
+    margin-top: 8px;
+}
+
+.atlas-footer-button {
+    flex-grow: 1;
+    flex-basis: 0;
+    min-width: 0;
+
+    margin-left: 4px;
+    margin-right: 4px;
+
+    white-space: normal;
+}
+
+/* CEYLON — Royal Atlas Scrollbar */
+
+.atlas-artwork .unity-scroller--vertical {
+    width: 24px;
+    min-width: 24px;
+
+    margin-left: 4px;
+
+    background-color: rgb(33, 27, 19);
+
+    border-width: 1px;
+    border-color: rgb(139, 105, 49);
+    border-radius: 3px;
+}
+
+.atlas-artwork .unity-scroller--vertical .unity-scroller__low-button,
+.atlas-artwork .unity-scroller--vertical .unity-scroller__high-button {
+    display: none;
+}
+
+.atlas-artwork .unity-scroller--vertical .unity-scroller__slider {
+    flex-grow: 1;
+
+    margin: 2px;
+    padding: 0;
+
+    background-color: rgba(0, 0, 0, 0);
+}
+
+.atlas-artwork .unity-scroller--vertical .unity-base-slider__tracker {
+    background-image: none;
+
+    background-color: rgb(59, 45, 27);
+
+    border-width: 1px;
+    border-color: rgb(124, 93, 48);
+    border-radius: 3px;
+}
+
+.atlas-artwork .unity-scroller--vertical .unity-base-slider__dragger {
+    background-image: none;
+
+    background-color: rgb(177, 133, 62);
+
+    border-width: 1px;
+    border-color: rgb(230, 197, 123);
+    border-radius: 3px;
+
+    min-height: 25px;
+}
+
+.atlas-artwork .unity-scroller--vertical .unity-base-slider__dragger:hover {
+    background-color: rgb(216, 172, 86);
+
+    border-color: rgb(255, 228, 163);
+}
+
+
+/* CEYLON — Historical Capital Markers */
+
+.atlas-capital-marker {
+    position: absolute;
+
+    width: 24px;
+    height: 24px;
+
+    margin-left: -12px;
+    margin-top: -12px;
+
+    background-color: rgb(236, 186, 67);
+
+    border-width: 3px;
+    border-color: rgb(255, 236, 182);
+
+    border-radius: 50%;
+}
+
+.atlas-capital-label {
+    position: absolute;
+
+    width: 185px;
+    height: 36px;
+
+    top: -8px;
+
+    padding-left: 7px;
+    padding-right: 7px;
+
+    background-color: rgba(28, 27, 20, 0.94);
+    color: rgb(255, 227, 153);
+
+    font-size: 20px;
+
+    border-width: 1px;
+    border-radius: 3px;
+    border-color: rgb(185, 145, 67);
+
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+}
+
+.atlas-map-notice {
+    position: absolute;
+
+    left: 3%;
+    bottom: 1%;
+
+    width: 94%;
+    min-height: 30px;
+
+    color: rgb(234, 219, 185);
+
+    font-size: 15px;
+
+    white-space: normal;
+
+    -unity-text-align: middle-center;
+}
+
+
+/* CEYLON — Interactive Map Navigation */
+
+.atlas-map-viewport {
+    position: absolute;
+
+    top: 0;
+    bottom: 0;
+    left: 0;
+    right: 0;
+
+    overflow: hidden;
+}
+
+.atlas-map {
+    position: absolute;
+}
+
+.atlas-map-controls {
+    position: absolute;
+
+    top: 12px;
+    right: 12px;
+
+    width: 45px;
+
+    align-items: stretch;
+}
+
+.atlas-map-control {
+    height: 42px;
+    min-height: 42px;
+
+    margin: 0;
+    margin-bottom: 5px;
+
+    background-color: rgba(42, 34, 23, 0.95);
+
+    color: rgb(245, 220, 157);
+
+    border-width: 1px;
+    border-color: rgb(182, 139, 60);
+    border-radius: 3px;
+
+    font-size: 24px;
+
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+}
+
+.atlas-map-control:hover {
+    background-color: rgb(123, 89, 35);
+
+    color: rgb(255, 242, 206);
+
+    border-color: rgb(242, 211, 136);
+}
+
+.atlas-map-reset {
+    font-size: 15px;
+}
+
