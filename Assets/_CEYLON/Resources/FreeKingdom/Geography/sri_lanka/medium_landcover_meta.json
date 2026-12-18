@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "civilization": "sri_lanka",
+  "spawnId": "sri_lanka_start_01",
+  "mapSize": "medium",
+  "sizeMeters": 4000,
+  "resolution": 400,
+  "cellSizeMeters": 10,
+  "boundsWestSouthEastNorth": [
+    80.38552267716327,
+    8.29341359272551,
+    80.42187732283674,
+    8.329386407274491
+  ],
+  "rowOrder": "south-to-north",
+  "columnOrder": "west-to-east",
+  "landCoverEncoding": "uint8-esa-class",
+  "waterEncoding": "uint8-0-land-1-water",
+  "source": "ESA WorldCover 2021 v200",
+  "sourceUrl": "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N06E078_Map.tif",
+  "sourceYear": 2021,
+  "sourceLicense": "CC BY 4.0",
+  "generatedDate": "2026-12-17",
+  "waterCells": 2455,
+  "classCounts": {
+    "unknown": 0,
+    "trees": 104696,
+    "shrubs": 0,
+    "grass": 6065,
+    "cropland": 15724,
+    "built_up": 30931,
+    "bare": 129,
+    "snow_ice": 0,
+    "permanent_water": 2455,
+    "wetland": 0,
+    "mangrove": 0,
+    "moss_lichen": 0
+  }
+}

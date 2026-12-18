@@ -606,3 +606,50 @@
 .ck3-back:focus, .ck3-reset:focus, .ck3-create:focus {
     background-color: #967033; border-color: #F4D69A;
 }
+
+
+/* CEYLON — Compact Kingdom Color Palette */
+
+.ck5-color-palette {
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin-top: 3px;
+}
+
+.ck5-color-row {
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+}
+
+.ck5-color-swatch {
+    width: 30px;
+    height: 28px;
+    min-width: 30px;
+    min-height: 28px;
+    margin: 3px;
+    padding: 0;
+
+    border-left-width: 1px;
+    border-right-width: 1px;
+    border-top-width: 1px;
+    border-bottom-width: 1px;
+
+    border-color: #937747;
+    border-radius: 2px;
+}
+
+.ck5-color-swatch:hover,
+.ck5-color-swatch:focus {
+    border-color: #E8CB86;
+}
+
+.ck5-color-swatch.ck5-color-selected {
+    border-color: #FFE3A0;
+
+    border-left-width: 3px;
+    border-right-width: 3px;
+    border-top-width: 3px;
+    border-bottom-width: 3px;
+}

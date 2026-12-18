@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "civilization": "sri_lanka",
+  "spawnId": "sri_lanka_start_01",
+  "mapSize": "medium",
+  "resolution": 257,
+  "sizeMeters": 4000,
+  "minElevationMeters": 76,
+  "heightRangeMeters": 43,
+  "sampleMinMeters": 78.08264923095703,
+  "sampleMaxMeters": 115.97915649414062,
+  "centerLatitude": 8.3114,
+  "centerLongitude": 80.4037,
+  "boundsWestSouthEastNorth": [
+    80.38552267716327,
+    8.29341359272551,
+    80.42187732283674,
+    8.329386407274491
+  ],
+  "rowOrder": "south-to-north",
+  "columnOrder": "west-to-east",
+  "encoding": "uint16-little-endian-normalized",
+  "sourceZoom": 13,
+  "source": "Mapzen Terrain Tiles (Terrarium)",
+  "generatedDate": "2026-12-17"
+}
