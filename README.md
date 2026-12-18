@@ -1,747 +1,327 @@
 <div align="center">
 
-# CEYLON
+# CEYLON: Legacy of Kingdoms
 
-## LEGACY OF KINGDOMS
+### Build a kingdom. Lead a civilization. Preserve a legacy.
 
-### A Historical Real-Time Strategy & Civilization Simulation Game
+**A Sri Lankan historical real-time strategy and immersive world simulation game.**
 
-**Experience history. Build civilizations. Rule kingdoms. Shape your legacy.**
+Developed independently by **Senith Kuruvitage** 🇱🇰
 
-<img src="Assets/_CEYLON/UI/MainMenu/Assets/Backgrounds/Images/Ceylon_MainMenu_BG.png" alt="CEYLON Legacy of Kingdoms" width="100%"/>
+[![Unity](https://img.shields.io/badge/Unity-6-222222?style=for-the-badge&logo=unity&logoColor=white)](https://unity.com/)
+[![C%23](https://img.shields.io/badge/C%23-Gameplay-512BD4?style=for-the-badge&logo=dotnet&logoColor=white)](https://learn.microsoft.com/dotnet/csharp/)
+[![URP](https://img.shields.io/badge/Rendering-URP-315A73?style=for-the-badge)](https://unity.com/)
+[![Blender](https://img.shields.io/badge/Blender-3D%20Assets-E87D0D?style=for-the-badge&logo=blender&logoColor=white)](https://www.blender.org/)
+[![Status](https://img.shields.io/badge/Status-In%20Development-B88A3B?style=for-the-badge)](#development-status)
 
-<br/>
-
-![Unity](https://img.shields.io/badge/Engine-Unity%206-111111?style=for-the-badge&logo=unity&logoColor=white)
-![CSharp](https://img.shields.io/badge/Language-C%23-512BD4?style=for-the-badge)
-![Platform](https://img.shields.io/badge/Platform-PC-22475E?style=for-the-badge)
-![Genre](https://img.shields.io/badge/Genre-Historical%20RTS-B8860B?style=for-the-badge)
-![Status](https://img.shields.io/badge/Status-In%20Development-DAA520?style=for-the-badge)
-![Developer](https://img.shields.io/badge/Developer-Solo%20Developer-405D27?style=for-the-badge)
-![Repository](https://img.shields.io/badge/Repository-Private-8B2020?style=for-the-badge)
-
-**English · සිංහල · தமிழ்**
-
----
-
-*An independent game inspired by the history, culture,
-civilizations, and enduring heritage of Sri Lanka.*
+[Overview](#overview) • [Gameplay](#gameplay) • [Architecture](#project-architecture) • [Getting Started](#getting-started) • [Roadmap](#roadmap)
 
 </div>
 
-## Table of Contents
-
-- [About the Game](#about-the-game)
-- [Game Vision](#game-vision)
-- [Game Modes](#game-modes)
-- [Historical Campaign](#historical-campaign)
-- [Free Kingdom Mode](#free-kingdom-mode)
-- [Historical Interactive Atlas](#historical-interactive-atlas)
-- [Core Gameplay Systems](#core-gameplay-systems)
-- [Persistent Civilization](#persistent-civilization)
-- [Naval Exploration](#naval-exploration)
-- [World Architecture](#world-architecture)
-- [Visual Identity](#visual-identity)
-- [Technology](#technology)
-- [Development Roadmap](#development-roadmap)
-- [Developer](#developer)
-- [Copyright and Ownership](#copyright-and-ownership)
-
 ---
 
-## About the Game
+## Overview
 
-**CEYLON: Legacy of Kingdoms** is an independently
-developed historical real-time strategy and civilization
-simulation game inspired by the rich heritage of Sri Lanka.
+**CEYLON: Legacy of Kingdoms** is an independently developed historical game inspired by the kingdoms, landscapes, architectural heritage and cultural traditions of Sri Lanka.
 
-The game is designed to take players on an extraordinary
-journey through the island's recorded history, legendary
-founding traditions, ancient settlements, powerful kingdoms,
-political transformations, colonial periods, and modern
-development.
+The project combines real-time strategy with direct, first-person exploration. Players can establish settlements, manage resources, direct villagers, construct buildings, develop their kingdoms and experience their civilization from ground level rather than exclusively through an overhead strategy camera.
 
-Players will establish settlements, manage resources, construct
-cities, develop economies, govern societies, command armies,
-explore distant regions, and preserve their civilization across
-generations.
+The long-term vision is a living historical world that connects civilization building, governance, economic development, military strategy and cultural heritage.
 
-Rather than presenting history as a collection of isolated
-events, CEYLON aims to create a persistent and evolving world
-in which the development of one generation influences the next.
+> **Development notice:** This is a work-in-progress Unity project, not a finished commercial release. Some features are prototypes, and the complete historical campaign, simulation depth, localization coverage and performance targets remain under development.
 
-> The past is not merely a story to be read.
-> It is a world to be experienced.
+## Game at a Glance
 
----
+| | |
+|---|---|
+| **Title** | CEYLON: Legacy of Kingdoms |
+| **Genre** | Historical RTS · Civilization Building · Immersive Exploration |
+| **Setting** | Historical Sri Lanka, with planned progression across multiple periods |
+| **Platform** | PC; desktop development and testing |
+| **Engine** | Unity 6 · Universal Render Pipeline |
+| **Programming** | C# |
+| **Asset Development** | Blender · Procedural mesh generation · Python |
+| **Perspective** | Overhead RTS and first-person player view |
+| **Languages** | English, Sinhala and Tamil — localization foundation; full translation planned |
+| **Development** | Independent / solo game development |
 
-## Game Vision
+## Gameplay
 
-CEYLON is designed around five fundamental pillars.
+| System | Current development scope |
+|---|---|
+| **Free Kingdom** | Configurable settlement setup and a playable strategy-world prototype |
+| **Resource management** | Gathering wood, food, gold and stone; inventory and resource delivery |
+| **Villagers** | Unit selection, movement, gathering, professions and construction assignments |
+| **Construction** | Categorized build menu, placement checks, rotation and builder-driven progress |
+| **Agriculture** | Rice paddy preparation, growth and harvesting prototype |
+| **Military** | Troop and defensive building prototypes, local camps and raid behavior |
+| **Progression** | Settlement development and age-based progression foundation |
+| **Exploration** | First-person player avatar, movement, running, jumping and mouse look |
+| **World simulation** | Terrain, water, vegetation, day/night lighting and night torches |
+| **Heritage architecture** | Temple and Polonnaruwa Vatadageya models, stone details and exploration geometry |
 
-| Pillar | Vision |
-|:---|:---|
-| Historical Education | Experience Sri Lanka's history through interactive gameplay. |
-| Real-Time Strategy | Gather resources, construct settlements, command units, and defend territories. |
-| Civilization Simulation | Develop living societies across generations. |
-| Royal Governance | Influence the kingdom through political, economic, and administrative decisions. |
-| Persistent World | Preserve and evolve settlements, infrastructure, and cultural heritage over time. |
+### Two perspectives. One kingdom.
 
-The project aims to balance historical authenticity,
-strategic depth, engaging gameplay, and creative freedom.
+**Strategy View:** oversee resources, select units, place structures and manage the settlement.
 
----
+**Player View:** walk through the world at human scale, explore accessible buildings, approach monuments and experience the environment from ground level. Switch between perspectives without leaving the current kingdom.
+
+### World and Environment
+
+- Geographic terrain foundation and dry-zone inspired ground materials
+- Procedural vegetation, terrain blending and resource locations
+- Water systems and environmental geometry
+- Morning, daytime, evening and night lighting
+- Night-time torches, moon and stars
+- Detailed architectural materials and separate physical collision geometry
+
+Environmental systems are being refined for visual quality and practical desktop performance.
+
+### Sri Lankan Heritage
+
+CEYLON emphasizes the identity of Sri Lankan architecture rather than a generic medieval setting. The current asset-development work includes:
+
+- Traditional timber and clay dwellings with thatched roofs
+- Watchtowers, walls, gates and agricultural structures
+- Buddhist temple and stupa models
+- A meter-scale, roofless Polonnaruwa Vatadageya interpretation, with two circular platforms, four Buddha statues, ancient stone columns and four upper entrances
+- Stone paving, moonstones, guardstones, stairways and brick enclosure details
+
+The heritage assets are reference-inspired original models, not verified archaeological surveys or photogrammetric replicas. Historical interpretation, respectful representation and visual research will continue throughout development.
 
 ## Game Modes
 
-CEYLON is designed around two major gameplay experiences.
+| Mode | Direction |
+|---|---|
+| **Free Kingdom** | **Active prototype.** Begin a settlement and expand through resource gathering, construction and strategic management. |
+| **Historical Campaign** | **Planned / foundation.** Progress through historical scenarios inspired by Sri Lankan kingdoms, leaders and events. |
 
-| Feature | Historical Campaign | Free Kingdom |
-|:---|:---:|:---:|
-| Historical storyline | ✓ | Optional |
-| Documented historical timeline | ✓ | — |
-| Historical missions | ✓ | — |
-| Kingdom construction | ✓ | ✓ |
-| Resource management | ✓ | ✓ |
-| Persistent civilization | ✓ | ✓ |
-| Royal governance | ✓ | ✓ |
-| Military and diplomacy | ✓ | ✓ |
-| Alternative historical outcomes | — | ✓ |
-| Free territorial expansion | Limited | ✓ |
-| International exploration | Scenario-based | ✓ |
-| Multiple victory conditions | Scenario-based | ✓ |
+### Historical Campaign Vision
 
-```mermaid
-flowchart TD
-    A["CEYLON: Legacy of Kingdoms"]
-    A --> B["Historical Campaign"]
-    A --> C["Free Kingdom"]
+The intended campaign scope spans early settlements, major ancient and medieval kingdoms, colonial periods and modern milestones. Planned chapters include Tambapanni, Upatissagama, Anuradhapura, Polonnaruwa, Dambadeniya, Yapahuwa, Kurunegala, Gampola, Kotte, Sitawaka and Kandy, followed by later historical periods.
 
-    B --> D["Historical Atlas"]
-    D --> E["Chapter Selection"]
-    E --> F["Mission Selection"]
-    F --> G["Historical Gameplay"]
+Campaign content will be researched and developed progressively. These are intended scenarios, not a claim that all campaigns are currently playable.
 
-    C --> H["Starting Location"]
-    H --> I["Establish Settlement"]
-    I --> J["Develop Civilization"]
-    J --> K["Build a Kingdom"]
-    K --> L["International Expansion"]
-
-    style A fill:#332819,stroke:#D4AF37,color:#FFFFFF
-    style B fill:#62491E,stroke:#D4AF37,color:#FFFFFF
-    style C fill:#62491E,stroke:#D4AF37,color:#FFFFFF
-```
-
----
-
-## Historical Campaign
-
-**Experience the history of Sri Lanka.**
-
-Historical Campaign Mode is intended to present an
-educational and immersive journey through the island's
-historical development.
-
-Players experience important historical events through
-a combination of cinematic storytelling, interactive
-missions, kingdom development, exploration, governance,
-and military strategy.
-
-Major documented historical outcomes remain consistent
-with the historical timeline, while players retain
-meaningful freedom over local development and strategy.
-
-### Proposed Historical Chapters
-
-| Chapter | Kingdom / Historical Period |
-|:---:|:---|
-| 01 | Tambapanni |
-| 02 | Upatissagama |
-| 03 | Anuradhapura |
-| 04 | Polonnaruwa |
-| 05 | Dambadeniya |
-| 06 | Yapahuwa |
-| 07 | Kurunegala |
-| 08 | Gampola |
-| 09 | Kotte |
-| 10 | Sitawaka |
-| 11 | Kandy |
-| 12 | Dutch Ceylon |
-| 13 | British Ceylon |
-| 14 | Independence |
-| 15 | Republic of Sri Lanka |
-| 16 | Modern Sri Lanka |
-
-The chapter list is provisional. Historical research
-will guide its final structure, including overlapping
-kingdoms, the Portuguese colonial period, and
-regional political developments.
-
-### Campaign Experience
-
-```mermaid
-flowchart LR
-    A["Era"] --> B["Chapter"]
-    B --> C["Mission"]
-    C --> D["Briefing"]
-    D --> E["Gameplay"]
-    E --> F["Completion"]
-    F --> G["Next Mission"]
-```
-
-Each chapter may contain:
-
-- Historical cinematics.
-- Interactive storytelling.
-- Settlement construction.
-- Resource management.
-- Political and diplomatic events.
-- Military conflicts.
-- Historical objectives.
-- Cultural and educational discoveries.
-
-### Historical Integrity
-
-Historical content will distinguish between:
-
-- Documented historical evidence.
-- Traditional chronicle accounts.
-- Archaeological interpretations.
-- Historical reconstructions.
-- Fictional gameplay scenarios.
-
-Uncertain historical territorial boundaries and
-contested accounts will be identified rather than
-presented as established facts.
-
----
-
-## Free Kingdom Mode
-
-**From a humble settlement to a mighty civilization.**
-
-Free Kingdom Mode provides a sandbox strategy experience
-in which players establish and develop their own
-civilization.
-
-Players begin with a small settlement and a limited
-population, gradually transforming their community
-into a powerful kingdom.
-
-Unlike Historical Campaign Mode, players are free to
-shape alternative political, military, economic, and
-historical outcomes.
-
-### Civilization Progression
-
-```mermaid
-flowchart TD
-    A["Small Settlement"]
-    A --> B["Village"]
-    B --> C["Town"]
-    C --> D["City"]
-    D --> E["Regional Kingdom"]
-    E --> F["Great Kingdom"]
-    F --> G["Unified Ceylon"]
-    G --> H["Maritime Kingdom"]
-    H --> I["International Power"]
-
-    style A fill:#3C542B,stroke:#BDA45B,color:#FFFFFF
-    style E fill:#634A22,stroke:#D4AF37,color:#FFFFFF
-    style G fill:#785C25,stroke:#D4AF37,color:#FFFFFF
-    style I fill:#977126,stroke:#F3D37B,color:#FFFFFF
-```
-
-### Freedom of Development
-
-- Establish settlements anywhere permitted by the scenario.
-- Expand towns into major cities.
-- Develop independent political systems.
-- Unite Sri Lanka through diplomacy or military strategy.
-- Establish trade routes and international relations.
-- Research technologies.
-- Construct naval fleets.
-- Explore overseas territories.
-- Create alternative historical outcomes.
-
-### Victory Conditions
-
-| Victory | Objective |
-|:---|:---|
-| Unification | Unite the island under one kingdom. |
-| Economic | Establish a powerful and sustainable economy. |
-| Military | Achieve strategic military dominance. |
-| Maritime | Become a major naval and trading power. |
-| Cultural | Expand cultural influence. |
-| Diplomatic | Build influential international alliances. |
-| Prosperity | Establish a stable and prosperous civilization. |
-
-Players may continue developing their civilization
-after achieving a victory condition.
-
----
-
-## Historical Interactive Atlas
-
-The Historical Atlas is intended to provide a dynamic
-representation of Sri Lanka throughout different
-historical periods.
-
-### Planned Map Features
-
-- Historical capitals and regional settlements.
-- Era-specific territorial boundaries.
-- Rivers, reservoirs, and irrigation networks.
-- Historical roads and trading routes.
-- Religious and archaeological locations.
-- Ports and military fortifications.
-- Dynamic timeline navigation.
-- Historical information and educational references.
-- Estimated or disputed territorial boundaries.
-
-The map will evolve as players progress through
-different historical chapters.
-
----
-
-## Core Gameplay Systems
-
-### The Gameplay Loop
-
-```mermaid
-flowchart TD
-    A["Explore"] --> B["Gather Resources"]
-    B --> C["Construct"]
-    C --> D["Develop Civilization"]
-    D --> E["Govern"]
-    E --> F["Trade and Diplomacy"]
-    F --> G["Defend and Expand"]
-    G --> H["Advance Technology"]
-    H --> A
-```
-
-### Resource Management
-
-- Food and agriculture.
-- Timber and forestry.
-- Stone and minerals.
-- Metal production.
-- Water and irrigation.
-- Currency and economic resources.
-- Resource storage and transportation.
-
-### Settlement Development
-
-- Residential buildings.
-- Agricultural facilities.
-- Workshops and industries.
-- Markets and commercial districts.
-- Religious and cultural structures.
-- Administrative buildings.
-- Royal palaces.
-- Roads, bridges, and infrastructure.
-- Defensive walls and fortifications.
-
-### Living Population
-
-- Population growth.
-- Families and generations.
-- Aging and natural life cycles.
-- Employment and occupations.
-- Household income and expenses.
-- Migration.
-- Inheritance.
-- Autonomous civilian activities.
-- Social stability and citizen happiness.
-
-### Royal Governance
-
-- Royal council.
-- Government administration.
-- Laws and policies.
-- Taxation.
-- Public infrastructure.
-- Citizen complaints.
-- Political relationships.
-- Public trust and royal popularity.
-- Economic and military decisions.
-
-### Military Strategy
-
-- Unit recruitment and training.
-- Army organization.
-- Unit formations.
-- Strategic positioning.
-- Defensive structures.
-- Territorial conflicts.
-- AI-controlled rival kingdoms.
-- Naval warfare and coastal defense.
-
-### Technology and Research
-
-```mermaid
-flowchart TD
-    A["Civilization Knowledge"]
-
-    A --> B["Agriculture"]
-    A --> C["Engineering"]
-    A --> D["Education"]
-    A --> E["Military"]
-    A --> F["Navigation"]
-
-    B --> G["Irrigation"]
-    C --> H["Infrastructure"]
-    D --> I["Knowledge and Medicine"]
-    E --> J["Military Advancement"]
-    F --> K["Maritime Exploration"]
-```
-
-The technology system supports the gradual advancement
-of agriculture, engineering, education, medicine,
-industry, transportation, military capabilities,
-navigation, and communication.
-
----
-
-## Persistent Civilization
-
-One of CEYLON's central design goals is the creation
-of a world that continues to evolve across generations.
-
-Settlements and civilizations should not simply disappear
-when a historical chapter ends.
-
-```mermaid
-flowchart TD
-    A["Current Civilization"] --> B["World State"]
-    B --> C["Historical or Player-Driven Transition"]
-
-    C --> D["Population Evolution"]
-    C --> E["Building Evolution"]
-    C --> F["Territorial Changes"]
-    C --> G["Economic Development"]
-
-    D --> H["Next Civilization State"]
-    E --> H
-    F --> H
-    G --> H
-
-    H --> I["Next Historical Chapter or Free Kingdom Era"]
-```
-
-### Persistent World Data
-
-- Buildings and settlements.
-- Roads and infrastructure.
-- Agricultural development.
-- Reservoirs and irrigation.
-- Population and family generations.
-- Territory ownership.
-- Economic progress.
-- Cultural heritage.
-- Building deterioration and reconstruction.
-- Historical ruins.
-
-Historical Campaign Mode will preserve established
-historical outcomes.
-
-Free Kingdom Mode will allow the civilization's future
-to emerge from player decisions and simulated events.
-
----
-
-## Naval Exploration
-
-The maritime system is intended to expand the strategic
-experience beyond the island of Sri Lanka.
-
-Players may develop ports, shipbuilding facilities,
-merchant fleets, exploratory vessels, and naval forces.
-
-### Planned Naval Systems
-
-| Vessel | Purpose |
-|:---|:---|
-| Fishing Boat | Fishing and coastal resources. |
-| Transport Ship | Population and resource transportation. |
-| Merchant Ship | Regional and international trade. |
-| Exploration Ship | Discover overseas regions. |
-| Diplomatic Ship | Transport diplomatic missions. |
-| Warship | Naval defense and maritime conflict. |
-
-### International Relations
-
-- Foreign civilizations.
-- International trade networks.
-- Diplomatic missions.
-- Trade agreements.
-- Peace treaties.
-- Political alliances.
-- Technology exchange.
-- Military cooperation.
-- International conflicts.
-
-### Exploration Regions
-
-The planned exploration scope includes selected regions
-connected to Sri Lanka and the wider Indian Ocean,
-including South Asia, Southeast Asia, the Maldives,
-Arabian regions, East Africa, and China.
-
-Exploration capabilities will depend on technological
-progression, historical context, and game mode.
-
----
-
-## World Architecture
-
-CEYLON is designed around three interconnected
-world representation layers.
-
-```mermaid
-flowchart TB
-    A["World Map"]
-    A --> B["Sri Lanka Strategic Map"]
-    A --> C["Foreign Regions"]
-
-    B --> D["Kingdoms and Territories"]
-    D --> E["Regional Settlements"]
-    E --> F["Local 3D Gameplay"]
-
-    F --> G["Units"]
-    F --> H["Buildings"]
-    F --> I["Resources"]
-    F --> J["Population"]
-
-    style A fill:#174B53,stroke:#D4AF37,color:#FFFFFF
-    style B fill:#38532D,stroke:#D4AF37,color:#FFFFFF
-    style F fill:#64491F,stroke:#D4AF37,color:#FFFFFF
-```
-
-| World Layer | Purpose |
-|:---|:---|
-| Global World Map | International exploration, trade, diplomacy, and maritime routes. |
-| Sri Lanka Strategic Map | Regional territories, capitals, kingdoms, and expansion. |
-| Local 3D World | Construction, civilian activities, resources, units, and combat. |
-
-This approach is intended to support a large strategic
-world while limiting the amount of simultaneously
-rendered and simulated 3D content.
-
----
-
-## Visual Identity
-
-CEYLON uses an original visual identity inspired by
-Sri Lankan architecture, stone carvings, royal craftsmanship,
-traditional ornaments, and natural landscapes.
-
-<div align="center">
-
-### Cinematic Main Menu Artwork
-
-<img src="Assets/_CEYLON/UI/MainMenu/Assets/Backgrounds/Images/Ceylon_MainMenu_BG.png" alt="Cinematic Main Menu Artwork" width="95%"/>
-
-### Royal Settings Environment Artwork
-
-<img src="Assets/_CEYLON/UI/Settings/Assets/Backgrounds/Ceylon_Royal_Settings_BG.png" alt="Royal Settings Background Artwork" width="95%"/>
-
-</div>
-
-### Art Direction
-
-- Historically inspired Sri Lankan environments.
-- Carved stone user interface elements.
-- Royal gold and bronze accents.
-- Ancient architecture and traditional ornamentation.
-- Cinematic landscapes.
-- Atmospheric environmental effects.
-- Original character and building designs.
-- Immersive historical audio direction.
-
-### Design Language
-
-| Element | Direction |
-|:---|:---|
-| Primary Color | Royal Gold |
-| Secondary Color | Antique Bronze |
-| Background | Dark Stone and Natural Environments |
-| Typography | Cinzel and Noto Sans |
-| UI Style | Sri Lankan Historical Royal Design |
-| Interface Languages | English, Sinhala, Tamil |
-
----
-
-## Historical Education
-
-CEYLON aims to encourage players to explore
-the history and cultural heritage of Sri Lanka.
-
-The planned Historical Encyclopedia will contain:
-
-- Historical kingdoms.
-- Rulers and dynasties.
-- Archaeological sites.
-- Historical manuscripts and inscriptions.
-- Religious and cultural developments.
-- Architecture and engineering.
-- Agriculture and irrigation.
-- International trade.
-- Significant historical events.
-
-The game is intended to complement historical
-learning rather than replace academic historical sources.
-
----
-
-## Technology
-
-<div align="center">
-
-<img src="https://skillicons.dev/icons?i=unity,cs,git,github,vscode,blender,linux" alt="Technology Stack"/>
-
-</div>
+## Technology Stack
 
 | Technology | Purpose |
-|:---|:---|
-| Unity 6 | Game development engine |
-| C# | Gameplay and system programming |
-| Universal Render Pipeline | Rendering and visual scalability |
-| Unity UI Toolkit | Game user interfaces |
-| Unity Shader Graph | Visual effects and shaders |
-| Unity Addressables | Asset management |
-| Unity Localization | Multilingual support |
-| Blender | Planned 3D asset creation |
-| Git and Git LFS | Version control and large assets |
-| GitHub | Private source repository |
-| Visual Studio Code | Development environment |
+|---|---|
+| Unity 6 | Game engine and editor |
+| Universal Render Pipeline (URP) | Real-time rendering, lighting and materials |
+| C# | Gameplay, systems, UI controllers and procedural geometry |
+| Unity Input System | Player and strategy input |
+| Unity Terrain | Terrain rendering and world foundation |
+| Unity AI Navigation | Navigation package and future navigation development |
+| Unity Localization | Multilingual architecture |
+| Blender | Editable 3D assets and architectural modeling |
+| Python | Asset generation, textures and development tools |
+| Git / Git LFS | Source control and large asset management where configured |
 
-### Performance Strategy
+## Project Architecture
 
-- Modular game systems.
-- Data-driven simulation.
-- Regional world loading.
-- Level of Detail.
-- Object pooling.
-- Asset streaming.
-- Persistent world data.
-- Background population simulation.
-- Scalable graphics settings.
+The project is organized around modular gameplay and presentation systems. The following is a representative layout of the current project source:
 
-### Development Platform
+```text
+CEYLON-Legacy-of-Kingdoms/
+├── Assets/
+│   └── _CEYLON/
+│       ├── Campaigns/         # Historical campaign foundations
+│       ├── Core/              # Bootstrap, events, game modes and managers
+│       ├── Editor/            # Unity editor tools and generators
+│       ├── Gameplay/
+│       │   └── FreeKingdom/
+│       │       ├── Bootstrap/
+│       │       ├── Camera/
+│       │       ├── Configuration/
+│       │       ├── Settlement/
+│       │       └── World/
+│       ├── Localization/
+│       ├── Resources/         # Runtime assets, shaders, meshes and textures
+│       ├── SaveSystem/
+│       ├── Settings/
+│       ├── Tests/
+│       ├── UI/
+│       │   ├── MainMenu/
+│       │   ├── GameModes/
+│       │   ├── Gameplay/
+│       │   ├── HistoricalAtlas/
+│       │   └── Settings/
+│       └── World/             # Vegetation and world components
+├── Packages/
+├── ProjectSettings/
+└── README.md
+```
 
-- PC game.
-- Primary development environment: Ubuntu Linux.
-- Planned desktop compatibility testing.
+### Runtime Structure
 
-Initial development targets include
-1280 × 720 at 30 FPS on low graphics settings.
+```mermaid
+flowchart TD
+    A["Main Menu and Game Setup"] --> B["Free Kingdom Session"]
+    B --> C["World Foundation"]
+    C --> D["Terrain, Water and Vegetation"]
+    C --> E["Initial Settlement"]
+    C --> F["Day and Night Cycle"]
+    E --> G["Inventory and Resource Gathering"]
+    E --> H["Construction and Building Catalog"]
+    E --> I["Villagers and Unit Control"]
+    E --> J["Military and Kingdom Progression"]
+    H --> K["Architectural Meshes and Colliders"]
+    I --> L["RTS Camera and Player View"]
+    G --> M["Gameplay HUD"]
+    J --> M
+    H --> M
+```
 
-Final minimum and recommended player requirements
-will be established through testing.
+## Getting Started
+
+### Requirements
+
+- Unity Hub
+- Unity Editor version recorded in `ProjectSettings/ProjectVersion.txt` (current reviewed snapshot: `6000.7.0f1`)
+- Git
+- Git LFS, if the checked-out repository uses LFS-tracked assets
+- Blender is optional for editing source assets
+
+### Installation
+
+For authorized contributors with repository access:
+
+```bash
+git clone https://github.com/senithkuruvitage/CEYLON-Legacy-of-Kingdoms-unity.git
+cd CEYLON-Legacy-of-Kingdoms-unity
+```
+
+If the project uses Git LFS, run:
+
+```bash
+git lfs install
+git lfs pull
+```
+
+1. Open Unity Hub and add the cloned project directory.
+2. Select the Unity version specified in `ProjectSettings/ProjectVersion.txt`.
+3. Open the project and wait for package resolution, shader compilation and asset import.
+4. Open the main menu scene, if already present. The project's editor generator is available at **CEYLON → UI → Generate Main Menu Scene** when a menu scene needs to be generated. Back up any existing customized scene before using the generator.
+5. Ensure the Free Kingdom world scene is included in the project's build scene list, then enter Play Mode.
+6. Use the game menu to configure and launch a Free Kingdom session.
+
+## Controls
+
+| Key / Input | RTS View |
+|---|---|
+| W, A, S, D / Arrow keys | Move the strategy camera |
+| Q / E | Rotate camera |
+| Mouse wheel | Zoom |
+| Middle mouse drag | Pan camera |
+| Left click / drag | Select units |
+| Right click | Issue contextual command / cancel placement |
+| R | Rotate building preview |
+| View button / V | Switch to player view |
+
+| Key / Input | Player View |
+|---|---|
+| W, A, S, D / Arrow keys | Move |
+| Page Up / Page Down | Move forward / backward |
+| Mouse | Look around |
+| Shift | Run |
+| Space | Jump |
+| V | Return to strategy view |
+| Esc | Release cursor / exit mouse-look lock |
+
+## Performance
+
+The project targets a scalable PC experience, including lower-spec integrated graphics during development.
+
+- Low, Medium, High and Ultra graphics preset foundation
+- Modular meshes and reusable materials
+- Texture mipmaps and procedural asset generation
+- Vegetation detail management
+- Separate visual and exploration collision meshes for complex monuments
+
+**Development test target:** 1280 × 720 at a playable frame rate on an Intel UHD Graphics laptop with 8 GB RAM. This is a target, not a benchmark or official minimum system requirement. Actual performance must be measured in the Unity Editor and desktop builds.
+
+## Development Status
+
+| Area | Status |
+|---|---|
+| Unity project foundation | Implemented |
+| Main menu and settings foundation | Implemented / evolving |
+| Free Kingdom playable prototype | Active development |
+| RTS and player exploration views | Implemented prototype |
+| World, agriculture and construction systems | Active development |
+| Heritage 3D asset library | Active development |
+| Dynamic day and night | Implemented prototype |
+| Save system and localization foundation | In development; end-to-end coverage not verified |
+| Complete historical campaigns | Planned |
+| Advanced governance and living society | Planned |
+| Release builds and performance certification | Pending |
+
+## Roadmap
+
+### Phase 1 — Stable, Playable Settlement
+
+- [x] Unity core architecture and game-mode foundation
+- [x] Free Kingdom gameplay prototype
+- [x] Resource gathering and construction systems
+- [x] RTS and first-person camera integration
+- [x] Day and night environment
+- [ ] Full regression testing and stable save/load
+- [ ] Refined pathfinding and construction placement
+
+### Phase 2 — Visual Heritage and Living World
+
+- [x] Initial detailed Vatadageya replacement model
+- [ ] High-quality royal palace and Thuparamaya monastery complex
+- [ ] Historical architecture library with modular building assets
+- [ ] More realistic character models, rigs and animations
+- [ ] Detailed indigenous vegetation, water and wildlife
+- [ ] Level-of-detail, texture and lighting optimization
+
+### Phase 3 — Kingdom Management
+
+- [ ] Family and profession-driven settlement simulation
+- [ ] Trade routes, markets, taxation and treasury
+- [ ] Agricultural irrigation and reservoir systems
+- [ ] Royal council, laws, citizen satisfaction and governance
+- [ ] Diplomacy, independent settlements and strategic conflict
+
+### Phase 4 — Historical Campaigns and Release
+
+- [ ] Researched campaign scenarios and historical storytelling
+- [ ] Sinhala, Tamil and English localization completion
+- [ ] Accessibility, balance and playtesting
+- [ ] Desktop builds, optimization and release documentation
+
+Roadmap items are priorities, not promised release dates.
+
+## Contributing and Feedback
+
+This project is currently maintained as an independent development effort.
+
+Authorized collaborators should use focused feature branches, descriptive commits and pull requests. Feedback, historical corrections, performance observations and reproducible bug reports are especially valuable.
+
+Before reporting an issue, include the Unity version, operating system, reproduction steps and relevant Console errors or screenshots.
+
+## Rights, Credits and Third-Party Assets
+
+**Project creator and developer:** [Senith Kuruvitage](https://github.com/senithkuruvitage).
+
+The project uses Unity and associated packages, Blender-based tools and reference-inspired original assets. Third-party packages, fonts, geographical datasets, reference material, artwork and audio may have separate license and attribution requirements.
+
+This README does not grant an open-source license, permission to redistribute the project, or permission to reuse its models, artwork or branding. Consult the actual repository license, if present, and applicable third-party terms before use or redistribution. If an asset's license is uncertain, obtain permission or replace it before public distribution.
+
+## Vision
+
+CEYLON is being developed with one goal: to create an engaging historical strategy experience that celebrates Sri Lanka's cultural heritage while allowing players to build, explore and shape a living kingdom.
 
 ---
-
-## Development Roadmap
-
-The roadmap below represents the current development
-plan and may evolve throughout production.
-
-| Version | Development Milestone | Status |
-|:---:|:---|:---:|
-| v0.1.0 | Project Initialization and Core Foundation | Completed |
-| v0.2.0 | Cinematic Main Menu and Royal Settings | Completed |
-| v0.3.0 | Game Mode and Historical Campaign Selection | In Progress |
-| v0.4.0 | Historical Atlas and Dynamic Timeline | Planned |
-| v0.5.0 | Mission, Chapter and Progression Systems | Planned |
-| v0.6.0 | First Tambapanni 3D World | Planned |
-| v0.7.0 | RTS Camera, Unit Selection and Movement | Planned |
-| v0.8.0 | Construction and Resource Management | Planned |
-| v0.9.0 | Living Population and Generations | Planned |
-| v0.10.0 | Persistent Civilization and Era Transitions | Planned |
-| v0.11.0 | Economy, Trade and Royal Governance | Planned |
-| v0.12.0 | Military Strategy and Diplomacy | Planned |
-| v0.13.0 | Free Kingdom Mode Foundation | Planned |
-| v0.14.0 | Naval Exploration and Foreign Kingdoms | Planned |
-| v1.0.0 | First Major Playable Release | Planned |
-
-### Current Development Status
-
-**Latest release milestone:** v0.2.0
-
-**Current development milestone:** v0.3.0
-
-The project is under active development.
-
-Features, illustrations, progression systems,
-historical chapters, and roadmaps presented in
-this document include both implemented and
-planned content.
-
-The complete game has not yet been released.
-
-For additional design details, refer to the
-[Game Design Document](docs/GAME_DESIGN_DOCUMENT.md).
-
----
-
-## Developer
 
 <div align="center">
 
-### Senith Kuruvitage
+**CEYLON: Legacy of Kingdoms**
 
-**Creator · Solo Game Developer · Game Designer**
+*An independent game development project from Sri Lanka.*
 
-[![GitHub](https://img.shields.io/badge/GitHub-senithkuruvitage-181717?style=for-the-badge&logo=github)](https://github.com/senithkuruvitage)
-
-CEYLON: Legacy of Kingdoms is an independently developed
-solo game project.
-
-</div>
-
----
-
-## Copyright and Ownership
-
-Copyright © 2026 Senith Kuruvitage.
-
-**All rights reserved.**
-
-CEYLON: Legacy of Kingdoms is a private,
-proprietary game development project.
-
-This repository is not an open-source project.
-
-No permission is granted to copy, modify, redistribute,
-publish, sublicense, or commercially exploit the
-project's proprietary source code, original assets,
-game design documents, or other protected material
-without prior written authorization from the
-respective rights holder.
-
-Third-party software, fonts, libraries, and assets
-remain subject to their respective licenses
-and ownership terms.
-
-Access to this private repository does not constitute
-permission to redistribute its contents.
-
----
-
-<div align="center">
-
-# CEYLON
-
-### LEGACY OF KINGDOMS
-
-*One island. Countless stories. An enduring legacy.*
-
-**Experience the past. Build the future.**
-
----
-
-Copyright © 2026 Senith Kuruvitage. All rights reserved.
+[Developer Profile](https://github.com/senithkuruvitage)
 
 </div>
