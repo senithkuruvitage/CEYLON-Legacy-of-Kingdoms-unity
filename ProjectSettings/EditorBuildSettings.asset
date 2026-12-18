@@ -8,6 +8,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/_CEYLON/Scenes/Menus/MainMenu.unity
     guid: af98167d341aab319a50856d597e6ca4
+  - enabled: 1
+    path: Assets/_CEYLON/Scenes/Gameplay/FreeKingdom/FreeKingdomWorld.unity
+    guid: f2ae1e8b9f34e6f11981b99b8cb9193e
   m_configObjects:
     com.unity.addressableassets: {fileID: 11400000, guid: 75fe10d4dfdb6e85ebea75f093abf992, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}

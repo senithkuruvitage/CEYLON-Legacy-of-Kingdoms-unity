@@ -1,4 +1,5 @@
 using UnityEngine;
+using Ceylon.Gameplay.FreeKingdom;
 
 namespace Ceylon.Core
 {
@@ -24,6 +25,7 @@ namespace Ceylon.Core
             core.AddComponent<LocalizationManager>();
             core.AddComponent<CampaignManager>();
             core.AddComponent<GameModeManager>();
+            core.AddComponent<FreeKingdomSession>();
 
             manager.SetState(GameState.MainMenu);
 

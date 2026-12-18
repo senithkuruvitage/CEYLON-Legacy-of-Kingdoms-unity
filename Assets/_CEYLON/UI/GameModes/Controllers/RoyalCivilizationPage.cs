@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
+using Ceylon.Core;
+using Ceylon.Gameplay.FreeKingdom;
 using System.Linq;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -60,35 +61,11 @@ namespace Ceylon.UI
             new[] {"Haeyang","Namsan","Dalseong","Hwarim","Seohae","Garam","Yeongdo","Solbit","Haeun","Miryang","Namhae","Borim"}
         };
 
-        [Serializable] private sealed class Slot
-        {
-            public string name, regionId, relationship, colorHex;
-            public int region, team, color;
-            public bool human;
-        }
-
-        [Serializable] private sealed class SetupDraft
-        {
-            public int version = 2;
-            public string kingdomName, rulerName, civilization, emblem, spawnId;
-            public float longitude, latitude;
-            public int playerColor, difficulty, mapSize, resources, populationLimit, gameSpeed;
-            public int localFriends, localEnemies, worldFriends, worldEnemies;
-            public bool customizedTeams, naturalEvents, foreignExpansion, fogOfWar,
-                lockedTeams=true;
-            // Rules are declarative: the gameplay scene has not implemented them.
-            public string foreignAttackUnlockAge="Kingdom";
-            public bool foreignAttackRequiresPlayerWarship=true;
-            public bool foreignAttackUnlockPermanent=true;
-            public bool foreignSelfDefenseAllowed=true;
-            public List<Slot> kingdoms;
-        }
-
         // Local friends, local enemies, overseas friends, overseas enemies.
         private static readonly int[,] Presets = {
             {2,1,1,1}, {1,2,1,1}, {1,3,1,2}
         };
-        private const int MaxLocal=6, MaxWorld=4;
+        private const int MaxLocal=FreeKingdomSetup.MaxLocal, MaxWorld=FreeKingdomSetup.MaxWorld;
         private readonly int[] counts=new int[4];
         private readonly Label[] countLabels=new Label[4];
         private readonly Button[] decrease=new Button[4], increase=new Button[4];
@@ -100,6 +77,8 @@ namespace Ceylon.UI
         private bool custom,editingTeams,naturalEvents=true,foreignExpansion=true,fogOfWar=true;
         private TextField kingdomName,rulerName;
         private Label flag,marker,status;
+        private readonly Button[] colorSwatches =
+            new Button[12];
         private Button customizeButton,resetTeamButton;
         private VisualElement worldCounts;
 
@@ -216,18 +195,46 @@ namespace Ceylon.UI
                     label.tooltip=emblemIds[i];
                 });
             flag=L(panel,symbols[emblem],"ck3-flag");
-            Cycle(panel,T("Kingdom Color","රාජධානියේ වර්ණය","இராச்சிய நிறம்"),
-                colors.Length,()=>playerColor,i=>{playerColor=i;RefreshIdentity();RefreshMap();},
-                ColorName,(label,i)=>{
-                    label.style.backgroundColor=colors[i];
-                    label.style.color=Contrast(colors[i]);
-                });
+            L(panel,T("Kingdom Color",
+                "රාජධානියේ වර්ණය",
+                "இராச்சிய நிறம்"));
+
+            var palette=Box(panel,"ck5-color-palette");
+
+            for(int row=0;row<2;row++)
+            {
+                var colorRow=Box(palette,"ck5-color-row");
+
+                for(int col=0;col<6;col++)
+                {
+                    int index=row*6+col;
+
+                    var swatch=B(colorRow,"",()=>{
+                        playerColor=index;
+                        RefreshIdentity();
+                        RefreshMap();
+                    },"ck5-color-swatch");
+
+                    swatch.style.backgroundColor=colors[index];
+                    swatch.tooltip=ColorName(index);
+
+                    colorSwatches[index]=swatch;
+                }
+            }
         }
         private void RefreshIdentity()
         {
             if(flag==null)return;
             flag.text=symbols[emblem];flag.style.backgroundColor=colors[playerColor];
             flag.style.color=Contrast(colors[playerColor]);
+
+            for(int i=0;i<colorSwatches.Length;i++)
+            {
+                colorSwatches[i]?.EnableInClassList(
+                    "ck5-color-selected",
+                    i==playerColor
+                );
+            }
         }
 
         private void BuildMapAndTeams()
@@ -376,13 +383,13 @@ namespace Ceylon.UI
             return Color.HSVToRGB(Mathf.Repeat((index-colors.Length)*0.61803398875f+0.13f,1f),
                 index%2==0?0.82f:0.53f,index%3==0?0.70f:0.95f);
         }
-        private List<Slot> BuildRoster()
+        private List<FreeKingdomSlot> BuildRoster()
         {
-            var roster=new List<Slot>();
+            var roster=new List<FreeKingdomSlot>();
             var usedNames=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             usedNames.Add(kingdomName.value.Trim());
             var usedColors=new HashSet<int>{playerColor};
-            roster.Add(new Slot{name=kingdomName.value.Trim(),region=region,regionId=regionId[region],
+            roster.Add(new FreeKingdomSlot{name=kingdomName.value.Trim(),region=region,regionId=regionId[region],
                 relationship="player",human=true,team=1,color=playerColor,
                 colorHex="#"+ColorUtility.ToHtmlStringRGB(SlotColor(playerColor))});
             int[] overseas=Enumerable.Range(0,regionId.Length).Where(i=>i!=region)
@@ -401,7 +408,7 @@ namespace Ceylon.UI
                     usedNames.Add(name);
                     int color=0;while(usedColors.Contains(color))color++;
                     usedColors.Add(color);
-                    roster.Add(new Slot{name=name,region=r,regionId=regionId[r],
+                    roster.Add(new FreeKingdomSlot{name=name,region=r,regionId=regionId[r],
                         relationship=allied?"friend":"enemy",team=allied?1:enemyTeam++,
                         color=color,colorHex="#"+ColorUtility.ToHtmlStringRGB(SlotColor(color))});
                 }
@@ -423,7 +430,7 @@ namespace Ceylon.UI
                 status.text=T("Enter kingdom and ruler names.","රාජධානියේ සහ පාලකයාගේ නම් ඇතුළත් කරන්න.","இராச்சியம் மற்றும் ஆட்சியாளர் பெயரை உள்ளிடவும்.");
                 return;
             }
-            var draft=new SetupDraft{
+            var draft=new FreeKingdomSetup{
                 kingdomName=kingdomName.value.Trim(),rulerName=rulerName.value.Trim(),
                 civilization=regionId[region],emblem=emblemIds[emblem],
                 spawnId=regionId[region]+"_start_01",longitude=spawn[region].x,latitude=spawn[region].y,
@@ -434,16 +441,22 @@ namespace Ceylon.UI
                 customizedTeams=custom,naturalEvents=naturalEvents,foreignExpansion=foreignExpansion,
                 fogOfWar=fogOfWar,kingdoms=BuildRoster()
             };
-            try
+            var manager = GameManager.Instance;
+            var session = manager == null ? null : manager.GetComponent<FreeKingdomSession>();
+            if (session == null)
             {
-                Directory.CreateDirectory(Application.persistentDataPath);
-                string file=Path.Combine(Application.persistentDataPath,"FreeKingdomSetupDraft.json");
-                File.WriteAllText(file,JsonUtility.ToJson(draft,true));
-                status.text=T("Setup saved · gameplay scene pending","සැකසුම සුරැකිණි · ක්‍රීඩා දර්ශනය තවම නැත",
-                    "அமைப்பு சேமிக்கப்பட்டது · விளையாட்டுக் காட்சி நிலுவையில்");
-                Debug.Log("[CEYLON] Free Kingdom setup draft saved: "+file);
+                status.text = T("Core systems unavailable", "මූලික පද්ධති නොමැත", "மைய அமைப்புகள் இல்லை");
+                return;
             }
-            catch(Exception e){status.text=T("Unable to save setup","සැකසුම සුරැකිය නොහැක","அமைப்பைச் சேமிக்க முடியவில்லை");Debug.LogError(e);}
+            if (!session.TryLaunch(draft, out string error))
+            {
+                status.text = T("Unable to start kingdom. See Console.",
+                    "රාජධානිය ආරම්භ කළ නොහැක. Console බලන්න.",
+                    "இராச்சியத்தை தொடங்க முடியவில்லை. Console பார்க்கவும்.");
+                Debug.LogWarning("[CEYLON] " + error);
+                return;
+            }
+            status.text = T("Loading world…", "ලෝකය පූරණය වෙමින්…", "உலகம் ஏற்றப்படுகிறது…");
         }
     }
 }
