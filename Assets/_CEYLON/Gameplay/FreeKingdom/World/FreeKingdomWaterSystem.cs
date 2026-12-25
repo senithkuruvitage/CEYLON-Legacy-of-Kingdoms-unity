@@ -20,6 +20,8 @@ namespace Ceylon.Gameplay.FreeKingdom
         private Terrain terrain;
         private FreeKingdomSriLankanLandscape landscape;
         private byte[] mask;
+        private int[] regionLabels;
+        private float[] regionLevels;
         private int resolution;
         private float cellSize;
         private Mesh mesh;
@@ -79,7 +81,7 @@ namespace Ceylon.Gameplay.FreeKingdom
             for(float z=5;z<size;z+=10)
             for(float x=5;x<size;x+=10)
                 if(authored.IsWater(origin+new Vector3(x,0,z)))WaterCells++;
-            WaterBodies=3;
+            WaterBodies=3; // tributary connects to the main river
         }
 
         private float GroundHeight(int index)
@@ -119,6 +121,7 @@ namespace Ceylon.Gameplay.FreeKingdom
                 levels.Add(level);
             }
             WaterBodies=levels.Count-1;
+            regionLabels=labels;regionLevels=levels.ToArray();
             var vertices=new List<Vector3>();
             var triangles=new List<int>();
             // Compact contiguous horizontal runs instead of a GameObject per cell.
@@ -196,6 +199,49 @@ namespace Ceylon.Gameplay.FreeKingdom
             int x=Mathf.FloorToInt(local.x/cellSize),z=Mathf.FloorToInt(local.z/cellSize);
             if(x<0||z<0||x>=resolution||z>=resolution)return false;
             return mask[z*resolution+x]==1;
+        }
+
+        // Surface level and terrain bed are the same inputs used for visual water.
+        // Geographic mode uses estimated planes, not surveyed bathymetry.
+        internal bool TrySample(Vector3 p,out float surface,out float depth,out Vector3 current)
+        {
+            surface=depth=0;current=Vector3.zero;
+            if(!IsWaterAt(p))return false;
+            if(landscape!=null)
+            {
+                if(!landscape.TryWaterSurface(p,out surface,out current))return false;
+            }
+            else
+            {
+                if(regionLabels==null||regionLevels==null)return false;
+                Vector3 local=p-terrain.transform.position;
+                int x=Mathf.Clamp(Mathf.FloorToInt(local.x/cellSize),0,resolution-1);
+                int z=Mathf.Clamp(Mathf.FloorToInt(local.z/cellSize),0,resolution-1);
+                int id=regionLabels[z*resolution+x];if(id<=0)return false;
+                surface=regionLevels[id]+terrain.transform.position.y;
+            }
+            depth=surface-(terrain.transform.position.y+terrain.SampleHeight(p));
+            return depth>.035f;
+        }
+        internal bool NearestWater(Vector3 p,out Vector3 result)
+        {
+            result=p;
+            if(terrain==null)return false;
+            if(landscape!=null)
+            {
+                result=landscape.NearestWater(p);
+                Vector3 origin=terrain.transform.position,size=terrain.terrainData.size;
+                result.x=Mathf.Clamp(result.x,origin.x+1,origin.x+size.x-1);
+                result.z=Mathf.Clamp(result.z,origin.z+1,origin.z+size.z-1);
+                if(TrySample(result,out float level,out _,out _)){result.y=level;return true;}
+            }
+            for(int ring=0;ring<=24;ring++)
+            for(int i=0;i<12;i++)
+            {
+                float a=i*Mathf.PI/6;Vector3 q=p+new Vector3(Mathf.Cos(a),0,Mathf.Sin(a))*ring*5;
+                if(TrySample(q,out float level,out _,out _)){result=new Vector3(q.x,level,q.z);return true;}
+            }
+            return false;
         }
 
         // Use only when the fixed scenario starts inside a classified water cell.

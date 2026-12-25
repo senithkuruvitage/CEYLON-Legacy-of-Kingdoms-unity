@@ -22,7 +22,8 @@ namespace Ceylon.Gameplay.FreeKingdom
         private readonly List<FreeKingdomUnitMotor> units=new List<FreeKingdomUnitMotor>();
         private readonly List<FreeKingdomUnitMotor> selected=new List<FreeKingdomUnitMotor>();
         private Vector2 dragStart;
-        private bool dragging;
+        private bool dragging,playerSelected;
+        private FreeKingdomMinimap minimap;
         private float jobClock;
         private Coroutine moveCommand,recruitOrder;
         private FreeKingdomConstructionController construction;
@@ -112,6 +113,11 @@ namespace Ceylon.Gameplay.FreeKingdom
                 dragging=false;hud.SetDrag(dragStart,dragStart,false);
                 ClearSelection();
             });
+            gameObject.AddComponent<FreeKingdomLivingEnvironment>().Initialize(terrain,water,view,view.GetComponent<FreeKingdomRTSCamera>(),playerView,setup,paths);
+            gameObject.AddComponent<FreeKingdomWildlife>().Initialize(terrain,water,view,view.GetComponent<FreeKingdomRTSCamera>(),playerView,paths,settlement.Site);
+            minimap=gameObject.AddComponent<FreeKingdomMinimap>();
+            minimap.Initialize(terrain,water,view.GetComponent<FreeKingdomRTSCamera>(),playerView,hud,settlement.Site,units,
+                ()=>playerSelected,point=>TeleportSelected(point));
             Debug.Log("[CEYLON] RTS unit controls ready: left click / drag, Shift add, right click move.");
         }
 
@@ -276,7 +282,7 @@ namespace Ceylon.Gameplay.FreeKingdom
         private void ClearSelection()
         {
             foreach(var unit in selected)if(unit!=null)unit.Select(false);
-            selected.Clear();hud.SetSelected(0);hud.ShowCategories();
+            selected.Clear();playerSelected=false;playerView?.Select(false);hud.SetSelected(0);hud.ShowCategories();
         }
         private void RefreshSelectionMenu()
         {
@@ -294,6 +300,7 @@ namespace Ceylon.Gameplay.FreeKingdom
             bool box=(a-b).sqrMagnitude>36f;
             if(box)
             {
+                if(playerSelected)ClearSelection();
                 Rect r=Rect.MinMaxRect(Mathf.Min(a.x,b.x),Mathf.Min(a.y,b.y),
                     Mathf.Max(a.x,b.x),Mathf.Max(a.y,b.y));
                 foreach(var u in units)
@@ -307,6 +314,15 @@ namespace Ceylon.Gameplay.FreeKingdom
             {
                 // A click on the main house opens role recruitment unless it hits a unit in front.
                 Ray ray=view.ScreenPointToRay(new Vector3(b.x,b.y,0));
+                float playerLimit=ground.Raycast(ray,out RaycastHit pickGround,view.farClipPlane)?pickGround.distance:view.farClipPlane;
+                if(playerView!=null&&playerView.Pick(ray,b,playerLimit))
+                {
+                    ClearSelection();playerSelected=true;playerView.Select(true);
+                    hud.SetSelectionDetails("Player • Explorer");
+                    hud.SetStatus("Right click dry ground or water to teleport Player");
+                    return;
+                }
+                if(playerSelected)ClearSelection();
                 if(homeCollider!=null&&homeCollider.Raycast(ray,out RaycastHit home,view.farClipPlane))
                 {
                     bool unitInFront=false;
@@ -362,6 +378,11 @@ namespace Ceylon.Gameplay.FreeKingdom
             Ray ray=view.ScreenPointToRay(new Vector3(p.x,p.y,0));
             bool hasGround=ground.Raycast(ray,out RaycastHit hit,view.farClipPlane);
             float maxDistance=hasGround?hit.distance:view.farClipPlane;
+            if(playerSelected)
+            {
+                if(!hasGround){hud.SetStatus("Choose a valid point on the map");return;}
+                TeleportSelected(hit.point);return;
+            }
             if(selected.Count==0)
             {
                 var site=construction!=null?construction.Pick(ray,maxDistance):null;
@@ -416,6 +437,13 @@ namespace Ceylon.Gameplay.FreeKingdom
             if(!paths.Walkable(hit.point)){hud.SetStatus("Blocked: water, building or steep terrain");return;}
             if(moveCommand!=null)StopCoroutine(moveCommand);
             moveCommand=StartCoroutine(IssueMove(new List<FreeKingdomUnitMotor>(selected),hit.point));
+        }
+        private void TeleportSelected(Vector3 point)
+        {
+            if(!playerSelected||playerView==null||playerView.BlocksStrategyInput||construction!=null&&construction.IsPlacing)return;
+            if(playerView.TryTeleport(point))
+                hud.SetStatus("Player teleported • Press V to explore");
+            else hud.SetStatus("Player destination blocked: choose open land or water");
         }
         private IEnumerator IssueGather(List<FreeKingdomUnitMotor> targets,FreeKingdomResourceNode node)
         {

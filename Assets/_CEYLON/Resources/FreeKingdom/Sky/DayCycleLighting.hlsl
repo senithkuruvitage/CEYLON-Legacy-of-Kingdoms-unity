@@ -1,6 +1,7 @@
 #ifndef CEYLON_DAY_CYCLE_LIGHTING_INCLUDED
 #define CEYLON_DAY_CYCLE_LIGHTING_INCLUDED
 float _CeylonCycleEnabled;
+float _CeylonWeather,_CeylonWetness,_CeylonWind,_CeylonUnderwater;
 float _CeylonDaylight;
 float _CeylonTorchStrength;
 float4 _CeylonAmbient;

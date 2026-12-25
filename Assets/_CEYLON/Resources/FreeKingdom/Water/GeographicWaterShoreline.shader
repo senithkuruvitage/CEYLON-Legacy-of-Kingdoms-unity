@@ -8,13 +8,14 @@ Shader "CEYLON/Water/GeographicShoreline"
     }
     SubShader
     {
-        Tags { "RenderPipeline"="UniversalPipeline" "RenderType"="Opaque" "Queue"="Geometry+1" }
+        Tags { "RenderPipeline"="UniversalPipeline" "RenderType"="Transparent" "Queue"="Transparent" }
         Pass
         {
             Name "GeographicWater"
             Tags { "LightMode"="UniversalForward" }
-            Cull Back
-            ZWrite On
+            Cull Off
+            ZWrite Off
+            Blend SrcAlpha OneMinusSrcAlpha
             HLSLPROGRAM
             #pragma target 3.0
             #pragma vertex Vert
@@ -77,12 +78,18 @@ Shader "CEYLON/Water/GeographicShoreline"
                 float fineFilter=1-smoothstep(.18,.82,max(length(ddx(a)),length(ddy(a))));
                 float wave=(fine-.5)*fineFilter;
                 float3 normal=normalize(float3((ripples-.5)*.13+wave*.15,1,(flow-.5)*.09-wave*.12));
-                float fresnel=pow(saturate(1-dot(normal,view)),4);
+                float fresnel=pow(saturate(1-abs(dot(normal,view))),4);
+                float shoreBand=1-smoothstep(.3,3.0,shoreMeters);
+                float foam=shoreBand*smoothstep(.48,.82,ripples)*filter;
+                float rain=smoothstep(.78,.96,fine)*fineFilter*saturate(_CeylonWeather);
                 half3 reflected=lerp(half3(.055,.08,.14),half3(.37,.56,.65),_CeylonDaylight);
                 color=lerp(color,reflected,fresnel*.36);
-                color+=wave*.026;
+                color+=wave*.026+rain*.045;
+                color=lerp(color,half3(.68,.79,.73),foam*.42);
                 color=CeylonWaterLight(color,view,ripples-.5+wave*.45);
-                return half4(MixFog(saturate(color),input.fog),1);
+                half alpha=saturate(.33+fresnel*.52+shallowness*.08+foam*.12);
+                if(view.y<0){alpha=saturate(.20+fresnel*.48+foam*.12);color=lerp(color,half3(.08,.25,.23),.25);}
+                return half4(MixFog(saturate(color),input.fog),alpha);
             }
             ENDHLSL
         }

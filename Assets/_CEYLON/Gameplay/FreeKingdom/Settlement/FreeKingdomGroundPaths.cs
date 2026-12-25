@@ -72,6 +72,11 @@ namespace Ceylon.Gameplay.FreeKingdom
             return p;
         }
         // Exploration uses real geometry collision, not RTS building footprints.
+        public bool InsideWorld(Vector3 p)
+        {
+            float x=p.x-origin.x,z=p.z-origin.z;
+            return x>=.5f&&z>=.5f&&x<=size.x-.5f&&z<=size.z-.5f;
+        }
         public bool CanExplore(Vector3 p)
         {
             float x=p.x-origin.x,z=p.z-origin.z;

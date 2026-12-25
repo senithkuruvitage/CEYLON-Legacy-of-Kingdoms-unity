@@ -18,9 +18,11 @@ namespace Ceylon.Gameplay.FreeKingdom
         private readonly System.Collections.Generic.List<VisualElement> inputPanels=new System.Collections.Generic.List<VisualElement>();
         private Label warStatus,progressionStatus;
         private VisualElement selectionPanel, explorationHint;
-        private VisualElement quickPanel;
+        private VisualElement quickPanel,minimapPanel;
+        private Label explorationText;
+        private int swimHintState=-1;
         private Button viewButton;
-        private Label worldTime;
+        private Label worldTime,weatherLabel;
         private Label commandStatus;
         private System.Action showCategories,showRecruitment,showMilitaryRecruitment;
         private System.Action<FreeKingdomBuildingKind,bool,System.Action> showMonastery;
@@ -296,7 +298,7 @@ namespace Ceylon.Gameplay.FreeKingdom
                 commandStatus.style.display=info?DisplayStyle.None:DisplayStyle.Flex;
             }
             int index=0;
-            var catalog=FreeKingdomBuildMenuCatalog.Categories;
+            var catalog=FreeKingdomBuildMenuCatalog.CreateCategories();
             void CategoryView(int next)
             {
                 index=next;
@@ -433,7 +435,9 @@ namespace Ceylon.Gameplay.FreeKingdom
             explorationHint=new VisualElement{pickingMode=PickingMode.Ignore};
             explorationHint.style.position=Position.Absolute;explorationHint.style.bottom=12;explorationHint.style.left=12;
             explorationHint.style.backgroundColor=Dark;Border(explorationHint,GoldColor,1);
-            Text(explorationHint,ViewText("PLAYER VIEW  •  WASD / PgUp / PgDn  •  Shift run  •  Mouse look  •  Space jump  •  V return  •  Esc cursor","ක්‍රීඩක දසුන  •  WASD / PgUp / PgDn  •  Shift දිවීම  •  Mouse බැලීම  •  Space පනින්න  •  V ආපසු  •  Esc කර්සරය","வீரர் பார்வை  •  WASD / PgUp / PgDn  •  Shift ஓடு  •  Mouse பார்  •  Space தாவு  •  V திரும்பு  •  Esc சுட்டி"),12);
+            explorationText=Text(explorationHint,ViewText("PLAYER VIEW  •  WASD / PgUp / PgDn  •  Shift run  •  Mouse look  •  Space jump  •  V return  •  Esc cursor","ක්‍රීඩක දසුන  •  WASD / PgUp / PgDn  •  Shift දිවීම  •  Mouse බැලීම  •  Space පනින්න  •  V ආපසු  •  Esc කර්සරය","வீரர் பார்வை  •  WASD / PgUp / PgDn  •  Shift ஓடு  •  Mouse பார்  •  Space தாவு  •  V திரும்பு  •  Esc சுட்டி"),12);
+            explorationHint.style.maxWidth=Length.Percent(72);
+            explorationText.style.whiteSpace=WhiteSpace.Normal;
             explorationHint.style.display=DisplayStyle.None;rootElement.Add(explorationHint);
         }
         public void SetExploring(bool active)
@@ -444,7 +448,7 @@ namespace Ceylon.Gameplay.FreeKingdom
             if(active)
             {
                 foreach(var panel in inputPanels)
-                    if(panel!=quickPanel&&panel!=inputPanels[0])panel.style.display=DisplayStyle.None;
+                    if(panel!=quickPanel&&panel!=inputPanels[0]&&panel!=minimapPanel)panel.style.display=DisplayStyle.None;
                 if(commandStatus!=null)commandStatus.style.display=DisplayStyle.None;
             }
             else ShowCategories();
@@ -453,6 +457,30 @@ namespace Ceylon.Gameplay.FreeKingdom
             explorationHint.style.display=active?DisplayStyle.Flex:DisplayStyle.None;
         }
 
+        internal void SetWeather(string name)
+        {
+            if(weatherLabel==null)
+            {
+                weatherLabel=Text(rootElement,"",12);
+                weatherLabel.style.position=Position.Absolute;weatherLabel.style.top=92;weatherLabel.style.right=10;
+                weatherLabel.style.backgroundColor=Dark;weatherLabel.style.paddingLeft=7;weatherLabel.style.paddingRight=7;
+                Border(weatherLabel,GoldColor,1);
+            }
+            weatherLabel.text=name;
+        }
+        internal void AttachMinimap(VisualElement panel)
+        {
+            minimapPanel=panel;StoneSkin(panel);rootElement.Add(panel);inputPanels.Add(panel);
+        }
+        internal void SetSwimHint(bool swimming,bool submerged)
+        {
+            if(explorationText==null)return;
+            int state=swimming?(submerged?2:1):0;
+            if(swimHintState==state)return;swimHintState=state;
+            explorationText.text=state==0?"PLAYER • WASD / PgUp • Shift run • Space jump • C camera • V RTS • Esc cursor":
+                state==1?"SWIMMING • WASD • Shift faster • Ctrl dive • Space rise • C camera • V RTS":
+                "UNDERWATER • WASD • Ctrl dive • Space rise • C camera • V RTS";
+        }
         public void SetProgression(string summary,string advance,string tools,string arms)
         {
             int at=summary.IndexOf(" • ",System.StringComparison.Ordinal);
