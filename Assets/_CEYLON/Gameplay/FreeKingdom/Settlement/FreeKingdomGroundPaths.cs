@@ -9,6 +9,7 @@ namespace Ceylon.Gameplay.FreeKingdom
         private const float Step=2f;
         private const int Budget=5000;
         private readonly Terrain terrain;
+        private readonly FreeKingdomSriLankanLandscape landscape;
         private readonly FreeKingdomWaterSystem water;
         private readonly Collider shelter;
         private IReadOnlyList<FreeKingdomResourceNode> resourceNodes;
@@ -41,11 +42,26 @@ namespace Ceylon.Gameplay.FreeKingdom
         public FreeKingdomGroundPaths(Terrain ground,FreeKingdomWaterSystem waterSystem,Collider building)
         {
             terrain=ground;water=waterSystem;shelter=building;
+            landscape=ground.GetComponentInParent<FreeKingdomSriLankanLandscape>();
             origin=terrain.transform.position;size=terrain.terrainData.size;
+        }
+        public Vector3 HomeEntrance=>Ground(shelter.transform.TransformPoint(new Vector3(0,0,-4.4f)));
+        public Vector3 HomeInterior=>Ground(shelter.transform.TransformPoint(new Vector3(0,0,-1.05f)));
+        private bool HomeCorridor(Vector3 p)
+        {
+            if(shelter==null)return false;
+            Vector3 q=shelter.transform.InverseTransformPoint(p);
+            return Mathf.Abs(q.x)<.48f&&q.z>=-4.5f&&q.z<=-.95f;
         }
         public Vector3 Ground(Vector3 p)
         {
             p.y=origin.y+terrain.SampleHeight(p);
+            if(HomeCorridor(p))
+            {
+                Vector3 q=shelter.transform.InverseTransformPoint(p);
+                float floor=shelter.transform.position.y+.145f;
+                p.y=Mathf.Lerp(p.y,Mathf.Max(p.y,floor),Mathf.InverseLerp(-3.25f,-2.10f,q.z));
+            }
             if(buildings!=null)foreach(var site in buildings)
             {
                 if(site==null||!site.Complete||site.Kind!=FreeKingdomBuildingKind.Farm)continue;
@@ -68,10 +84,13 @@ namespace Ceylon.Gameplay.FreeKingdom
         {
             float x=p.x-origin.x,z=p.z-origin.z;
             if(x<.5f||z<.5f||x>size.x-.5f||z>size.z-.5f)return false;
+            // Cave is explored using the player's real mesh collisions; RTS agents
+            // and building previews avoid the whole shelter footprint.
+            if(landscape!=null&&landscape.CaveReserve(p))return false;
             if(shelter!=null)
             {
                 Bounds b=shelter.bounds;
-                if(p.x>b.min.x-.55f&&p.x<b.max.x+.55f&&p.z>b.min.z-.55f&&p.z<b.max.z+.55f)return false;
+                if(p.x>b.min.x-.55f&&p.x<b.max.x+.55f&&p.z>b.min.z-.55f&&p.z<b.max.z+.55f&&!HomeCorridor(p))return false;
             }
             if(combatants!=null)
                 foreach(var actor in combatants)if(actor!=null&&actor.Blocks(p))return false;
@@ -129,6 +148,11 @@ namespace Ceylon.Gameplay.FreeKingdom
             if(ClearSegment(start,goal))
             {
                 path=new List<Vector3>{Ground(goal)};return true;
+            }
+            if(HomeCorridor(start)&&(start-HomeEntrance).sqrMagnitude>.35f*.35f)
+            {
+                if(!TryFind(HomeEntrance,goal,out path))return false;
+                path.Insert(0,HomeEntrance);return true;
             }
             passable.Clear();
             if(!Link(start,out Vector2Int first)||!Link(goal,out Vector2Int last))return false;

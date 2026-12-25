@@ -17,18 +17,20 @@ Shader "CEYLON/Water/GeographicSurface"
             #pragma target 3.0
             #pragma vertex Vert
             #pragma fragment Frag
+            #pragma multi_compile_fog
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Assets/_CEYLON/Resources/FreeKingdom/Sky/DayCycleLighting.hlsl"
             CBUFFER_START(UnityPerMaterial)
                 float4 _BaseColor;
             CBUFFER_END
             struct Attributes { float4 positionOS : POSITION; };
-            struct Varyings { float4 positionCS : SV_POSITION; float3 positionWS : TEXCOORD0; };
+            struct Varyings { float4 positionCS : SV_POSITION; float3 positionWS : TEXCOORD0; half fog:TEXCOORD1; };
             Varyings Vert(Attributes input)
             {
                 Varyings o;
                 o.positionWS=TransformObjectToWorld(input.positionOS.xyz);
                 o.positionCS=TransformWorldToHClip(o.positionWS);
+                o.fog=ComputeFogFactor(o.positionCS.z);
                 return o;
             }
 
@@ -96,7 +98,7 @@ Shader "CEYLON/Water/GeographicSurface"
                 );
 
                 color=CeylonWaterLight(color,view,detail-.5);
-                return half4(saturate(color), 1);
+                return half4(MixFog(saturate(color),input.fog),1);
             }
             ENDHLSL
         }

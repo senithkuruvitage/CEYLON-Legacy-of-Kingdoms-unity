@@ -10,7 +10,9 @@ namespace Ceylon.Gameplay.FreeKingdom
     public sealed class FreeKingdomRTSCamera : MonoBehaviour
     {
         private Terrain terrain;
-        private Vector3 focus;
+        private Vector3 focus,home;
+        private FreeKingdomSriLankanLandscape landscape;
+        private int landmarkIndex;
         private FreeKingdomPlayerView playerView;
         public Vector3 FocusPoint => playerView!=null&&playerView.IsExploring?playerView.PlayerPosition:focus;
         internal void SetPlayerView(FreeKingdomPlayerView value)=>playerView=value;
@@ -20,7 +22,8 @@ namespace Ceylon.Gameplay.FreeKingdom
         public void Initialize(Terrain worldTerrain,Vector3 start)
         {
             terrain=worldTerrain;
-            focus=start;
+            focus=home=start;
+            landscape=terrain.GetComponentInParent<FreeKingdomSriLankanLandscape>();
             maxDistance=terrain.terrainData.size.x*.44f;
             distance=Mathf.Min(75,maxDistance);
             ApplyPose();
@@ -32,6 +35,7 @@ namespace Ceylon.Gameplay.FreeKingdom
                GameManager.Instance.CurrentState!=GameState.Playing) return;
 
             float x=0,z=0,turn=0,wheel=0;
+            bool nextLandmark=false,returnHome=false;
             Vector2 drag=Vector2.zero;
 #if ENABLE_INPUT_SYSTEM
             var keyboard=Keyboard.current;
@@ -42,6 +46,7 @@ namespace Ceylon.Gameplay.FreeKingdom
                 z=(keyboard.wKey.isPressed||keyboard.upArrowKey.isPressed?1:0)
                     -(keyboard.sKey.isPressed||keyboard.downArrowKey.isPressed?1:0);
                 turn=(keyboard.eKey.isPressed?1:0)-(keyboard.qKey.isPressed?1:0);
+                nextLandmark=keyboard.f6Key.wasPressedThisFrame;returnHome=keyboard.f7Key.wasPressedThisFrame;
             }
             var mouse=Mouse.current;
             if(mouse!=null)
@@ -55,10 +60,18 @@ namespace Ceylon.Gameplay.FreeKingdom
             z=(Input.GetKey(KeyCode.W)||Input.GetKey(KeyCode.UpArrow)?1:0)
                 -(Input.GetKey(KeyCode.S)||Input.GetKey(KeyCode.DownArrow)?1:0);
             turn=(Input.GetKey(KeyCode.E)?1:0)-(Input.GetKey(KeyCode.Q)?1:0);
+            nextLandmark=Input.GetKeyDown(KeyCode.F6);returnHome=Input.GetKeyDown(KeyCode.F7);
             wheel=Input.mouseScrollDelta.y;
             if(Input.GetMouseButton(2))
                 drag=new Vector2(Input.GetAxisRaw("Mouse X"),Input.GetAxisRaw("Mouse Y"))*12;
 #endif
+            if(landscape!=null&&(nextLandmark||returnHome))
+            {
+                if(returnHome){distance=Mathf.Min(75,maxDistance);FocusOn(home);return;}
+                Vector3 point=landscape.Landmark(landmarkIndex++%7,out string label);
+                distance=Mathf.Min(label=="Central highlands"?270:130,maxDistance);
+                FocusOn(point);Debug.Log("[CEYLON] Landmark: "+label);return;
+            }
             // Unscaled movement, capped to prevent jumps after an editor hiccup.
             float dt=Mathf.Min(Time.unscaledDeltaTime,.05f);
             yaw=Mathf.Repeat(yaw+turn*85f*dt,360f);

@@ -28,7 +28,11 @@ namespace Ceylon.Gameplay.FreeKingdom
         private Color oldAmbient;
         private AmbientMode oldAmbientMode;
         private Light oldSun;
-        private bool initialized;
+        private bool oldFog;
+        private FogMode oldFogMode;
+        private Color oldFogColor;
+        private float oldFogDensity,oldFogStart,oldFogEnd;
+        private bool initialized,immersive;
         private Material fixtureMaterial, flameMaterial;
         private Mesh fixtureMesh,flameMesh;
         private readonly Light[] lightPool=new Light[LightBudget];
@@ -46,8 +50,10 @@ namespace Ceylon.Gameplay.FreeKingdom
         internal void Initialize(Terrain ground,FreeKingdomWaterSystem waterSystem,Light sun,Camera camera,
             FreeKingdomRTSCamera controller,FreeKingdomTropicalSky tropicalSky,Color previousAmbient,AmbientMode previousMode,Light previousSun)
         {
-            terrain=ground;water=waterSystem;directional=sun;worldCamera=camera;rts=controller;sky=tropicalSky;
+            terrain=ground;water=waterSystem;immersive=GetComponent<FreeKingdomSriLankanLandscape>()!=null;directional=sun;worldCamera=camera;rts=controller;sky=tropicalSky;
             oldAmbient=previousAmbient;oldAmbientMode=previousMode;oldSun=previousSun;
+            oldFog=RenderSettings.fog;oldFogMode=RenderSettings.fogMode;oldFogColor=RenderSettings.fogColor;
+            oldFogDensity=RenderSettings.fogDensity;oldFogStart=RenderSettings.fogStartDistance;oldFogEnd=RenderSettings.fogEndDistance;
             var fixtureShader=Resources.Load<Shader>("FreeKingdom/Settlement/SettlementPrototype");
             var flameShader=Resources.Load<Shader>("FreeKingdom/Sky/TorchFlame");
             if(fixtureShader!=null&&flameShader!=null&&fixtureShader.isSupported&&flameShader.isSupported)
@@ -153,15 +159,28 @@ namespace Ceylon.Gameplay.FreeKingdom
             Vector3 lightDir=useSun?sunDir:moonDir;
             Color direct=useSun?Color.Lerp(new Color(1f,.48f,.22f),new Color(1f,.96f,.86f),Mathf.SmoothStep(0,1,Mathf.InverseLerp(0,.65f,altitude))):new Color(.51f,.68f,1f);
             float intensity=useSun?sunPower:moonPower;
+            if(immersive&&useSun)intensity*=1.12f;
             directional.transform.rotation=Quaternion.LookRotation(-lightDir,Vector3.up);
             directional.color=direct;directional.intensity=intensity;
             directional.shadows=useSun&&altitude>.055f&&QualitySettings.shadows!=ShadowQuality.Disable?LightShadows.Hard:LightShadows.None;
             directional.shadowStrength=Mathf.Lerp(.36f,.76f,daylight);
+            // Keep Low cheap; the pipeline's own graphics preset controls shadow distance.
+            if(directional.shadows!=LightShadows.None&&SettingsManager.Instance!=null&&
+               (int)SettingsManager.Instance.Settings.graphicsPreset>=2)directional.shadows=LightShadows.Soft;
             Color ambient=Color.Lerp(new Color(.11f,.15f,.24f),new Color(.52f,.56f,.57f),daylight);
             ambient=Color.Lerp(ambient,new Color(.43f,.30f,.23f),twilight*.35f);
+            if(immersive)ambient=Color.Lerp(ambient,new Color(.46f,.54f,.58f),daylight*.40f);
             RenderSettings.ambientMode=AmbientMode.Flat;
             RenderSettings.ambientLight=ambient;
             RenderSettings.sun=directional;
+            // Match the day/night sky horizon. Exponential-squared haze leaves the village
+            // crisp at close range while separating the distant landscape into layers.
+            RenderSettings.fog=true;
+            RenderSettings.fogMode=FogMode.ExponentialSquared;
+            Color horizon=Color.Lerp(new Color(.095f,.13f,.23f),new Color(.76f,.86f,.91f),daylight);
+            RenderSettings.fogColor=Color.Lerp(horizon,new Color(.72f,.48f,.30f),twilight*.28f);
+            RenderSettings.fogDensity=immersive?Mathf.Lerp(.00165f,.00070f,daylight)+twilight*.00055f:
+                Mathf.Lerp(.0018f,.00135f,daylight)+twilight*.0011f;
             Vector3 av=Working(ambient),dc=Working(direct)*intensity;
             Shader.SetGlobalFloat("_CeylonCycleEnabled",1);
             Shader.SetGlobalVector("_CeylonAmbient",new Vector4(av.x,av.y,av.z,1));
@@ -225,6 +244,8 @@ namespace Ceylon.Gameplay.FreeKingdom
             for(int i=0;i<LightBudget;i++)torchPositions[i]=Vector4.zero;
             Shader.SetGlobalVectorArray("_CeylonTorchPositions",torchPositions);
             RenderSettings.ambientMode=oldAmbientMode;RenderSettings.ambientLight=oldAmbient;RenderSettings.sun=oldSun;
+            RenderSettings.fog=oldFog;RenderSettings.fogMode=oldFogMode;RenderSettings.fogColor=oldFogColor;
+            RenderSettings.fogDensity=oldFogDensity;RenderSettings.fogStartDistance=oldFogStart;RenderSettings.fogEndDistance=oldFogEnd;
             if(fixtureMaterial!=null)Destroy(fixtureMaterial);if(flameMaterial!=null)Destroy(flameMaterial);
             if(fixtureMesh!=null)Destroy(fixtureMesh);if(flameMesh!=null)Destroy(flameMesh);
         }

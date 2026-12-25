@@ -18,6 +18,7 @@ namespace Ceylon.Gameplay.FreeKingdom
 
         private static readonly string[] Names={"small","medium","large"};
         private Terrain terrain;
+        private FreeKingdomSriLankanLandscape landscape;
         private byte[] mask;
         private int resolution;
         private float cellSize;
@@ -67,6 +68,18 @@ namespace Ceylon.Gameplay.FreeKingdom
                 return;
             }
             BuildSurfaces();
+        }
+
+        internal void InitializeLandscape(Terrain ground,FreeKingdomSriLankanLandscape authored)
+        {
+            terrain=ground;landscape=authored;
+            // Count approximate 10m cells for legacy fishing and water status consumers.
+            // All gameplay queries use the analytic shore, not the approximate count.
+            float size=ground.terrainData.size.x;Vector3 origin=ground.transform.position;
+            for(float z=5;z<size;z+=10)
+            for(float x=5;x<size;x+=10)
+                if(authored.IsWater(origin+new Vector3(x,0,z)))WaterCells++;
+            WaterBodies=3;
         }
 
         private float GroundHeight(int index)
@@ -172,6 +185,12 @@ namespace Ceylon.Gameplay.FreeKingdom
 
         public bool IsWaterAt(Vector3 worldPosition)
         {
+            if(landscape!=null)
+            {
+                Vector3 p=worldPosition-terrain.transform.position;
+                float size=terrain.terrainData.size.x;
+                return p.x>=0&&p.z>=0&&p.x<size&&p.z<size&&landscape.IsWater(worldPosition);
+            }
             if(terrain==null||mask==null)return false;
             Vector3 local=worldPosition-terrain.transform.position;
             int x=Mathf.FloorToInt(local.x/cellSize),z=Mathf.FloorToInt(local.z/cellSize);
@@ -183,6 +202,7 @@ namespace Ceylon.Gameplay.FreeKingdom
         public Vector3 GetDryStartingPosition(Vector3 start)
         {
             if(!IsWaterAt(start))return start;
+            if(landscape!=null)return Vector3.up*terrain.SampleHeight(Vector3.zero);
             Vector3 local=start-terrain.transform.position;
             int cx=Mathf.FloorToInt(local.x/cellSize),cz=Mathf.FloorToInt(local.z/cellSize);
             float nearest=float.PositiveInfinity;

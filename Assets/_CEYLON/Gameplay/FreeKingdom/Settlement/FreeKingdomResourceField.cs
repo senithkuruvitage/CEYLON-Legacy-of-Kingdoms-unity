@@ -45,6 +45,7 @@ namespace Ceylon.Gameplay.FreeKingdom
                 int amount=kind==FreeKingdomResource.Wood?120:kind==FreeKingdomResource.Food?100:
                     kind==FreeKingdomResource.Stone?160:100;
                 node.Initialize(kind,amount,tree?.68f:1.35f,collider);
+                if(tree)node.ConfigureTimber(rockMaterial);
                 nodes.Add(node);
             }
             RegisterFishingSpot(terrain,water,site,parent);

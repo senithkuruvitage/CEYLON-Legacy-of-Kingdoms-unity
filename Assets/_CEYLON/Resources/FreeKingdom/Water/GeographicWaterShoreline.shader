@@ -19,6 +19,7 @@ Shader "CEYLON/Water/GeographicShoreline"
             #pragma target 3.0
             #pragma vertex Vert
             #pragma fragment Frag
+            #pragma multi_compile_fog
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Assets/_CEYLON/Resources/FreeKingdom/Sky/DayCycleLighting.hlsl"
             TEXTURE2D(_ShoreData);
@@ -28,12 +29,13 @@ Shader "CEYLON/Water/GeographicShoreline"
                 float4 _WaterMap;
             CBUFFER_END
             struct Attributes { float4 positionOS : POSITION; };
-            struct Varyings { float4 positionCS : SV_POSITION; float3 positionWS : TEXCOORD0; };
+            struct Varyings { float4 positionCS : SV_POSITION; float3 positionWS : TEXCOORD0; half fog:TEXCOORD1; };
             Varyings Vert(Attributes input)
             {
                 Varyings o;
                 o.positionWS=TransformObjectToWorld(input.positionOS.xyz);
                 o.positionCS=TransformWorldToHClip(o.positionWS);
+                o.fog=ComputeFogFactor(o.positionCS.z);
                 return o;
             }
             float Hash(float2 p)
@@ -69,8 +71,18 @@ Shader "CEYLON/Water/GeographicShoreline"
                 color=lerp(color,half3(.39,.54,.59),grazing*.23);
                 color+=(flow-.5)*.028+(ripples-.5)*.032*filter;
                 color+=smoothstep(.74,.93,ripples)*.034*filter;
-                color=CeylonWaterLight(color,view,ripples-.5);
-                return half4(saturate(color),1);
+                // Two traveling wave directions and derivative-filtered fine surface ripples.
+                float2 a=p*1.3+float2(t*.17,-t*.10);
+                float fine=Noise(a)*.55+Noise(p*.86+float2(-t*.12,t*.08))*.45;
+                float fineFilter=1-smoothstep(.18,.82,max(length(ddx(a)),length(ddy(a))));
+                float wave=(fine-.5)*fineFilter;
+                float3 normal=normalize(float3((ripples-.5)*.13+wave*.15,1,(flow-.5)*.09-wave*.12));
+                float fresnel=pow(saturate(1-dot(normal,view)),4);
+                half3 reflected=lerp(half3(.055,.08,.14),half3(.37,.56,.65),_CeylonDaylight);
+                color=lerp(color,reflected,fresnel*.36);
+                color+=wave*.026;
+                color=CeylonWaterLight(color,view,ripples-.5+wave*.45);
+                return half4(MixFog(saturate(color),input.fog),1);
             }
             ENDHLSL
         }

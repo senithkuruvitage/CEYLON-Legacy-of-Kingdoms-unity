@@ -53,13 +53,15 @@ namespace Ceylon.Gameplay.FreeKingdom
 
         private void Initialize(FreeKingdomSetup setup)
         {
-            var geographic = FreeKingdomGeographicHeightmap.Load(setup);
+            bool immersive=setup.civilization=="sri_lanka"&&setup.immersiveLandscape;
+            var geographic = immersive?null:FreeKingdomGeographicHeightmap.Load(setup);
+            FreeKingdomSriLankanLandscape landscape=null;
             UsesGeographicTerrain = geographic != null;
             ElevationDatumMeters = geographic != null ? geographic.DatumMeters : 0f;
-            float size = geographic != null ? geographic.SizeMeters : new[] {256f,384f,512f}[setup.mapSize];
-            float verticalRange = geographic != null ? geographic.RangeMeters : 48f;
-            int resolution = geographic != null ? geographic.Resolution : 257;
-            int alphaResolution = UsesGeographicTerrain ? 256 : 128;
+            float size = immersive?new[]{2000f,4000f,8000f}[setup.mapSize]:geographic != null ? geographic.SizeMeters : new[] {256f,384f,512f}[setup.mapSize];
+            float verticalRange = immersive?FreeKingdomSriLankanLandscape.Range:geographic != null ? geographic.RangeMeters : 48f;
+            int resolution = immersive?(setup.mapSize==2?1025:513):geographic != null ? geographic.Resolution : 257;
+            int alphaResolution = UsesGeographicTerrain||immersive ? 512 : 256;
             float seed = Seed(setup.spawnId);
             data = new TerrainData {
                 heightmapResolution = resolution,
@@ -67,7 +69,13 @@ namespace Ceylon.Gameplay.FreeKingdom
                 size = new Vector3(size, verticalRange, size)
             };
             float[,] heights;
-            if (geographic != null) heights = geographic.Heights;
+            if(immersive)
+            {
+                landscape=gameObject.AddComponent<FreeKingdomSriLankanLandscape>();
+                landscape.Configure(size,seed);
+                heights=landscape.Heights(resolution);
+            }
+            else if (geographic != null) heights = geographic.Heights;
             else
             {
                 heights = new float[resolution,resolution];
@@ -100,11 +108,23 @@ namespace Ceylon.Gameplay.FreeKingdom
                 float u = x/(float)(alphaResolution-1), v = z/(float)(alphaResolution-1);
                 float slope = data.GetSteepness(u,v);
                 float rock,earth;
-                if (UsesGeographicTerrain)
+                if(immersive)
                 {
-                    float detail=Mathf.PerlinNoise(u*39f+seed+8,v*39f+seed+15);
-                    rock=Mathf.InverseLerp(13f,30f,slope);
-                    earth=(1-rock)*surface.EarthFraction(u,v,detail)*Mathf.Lerp(.58f,.90f,detail);
+                    float height=data.GetInterpolatedHeight(u,v);
+                    float grain=Mathf.PerlinNoise(u*76+seed,v*76+seed+9);
+                    float px=(u-.5f)*size,pz=(v-.5f)*size;
+                    rock=Mathf.SmoothStep(0,1,Mathf.InverseLerp(20f,42f,slope+(grain-.5f)*5f));
+                    rock=Mathf.Max(rock,Mathf.InverseLerp(235f,330f,height)*.64f);
+                    earth=(1-rock)*Mathf.Lerp(.08f,.42f,Mathf.PerlinNoise(px*.022f+seed,pz*.022f+seed));
+                    if(landscape.IsWater(new Vector3(px,0,pz)))earth=(1-rock)*.77f;
+                }
+                else if (UsesGeographicTerrain)
+                {
+                    float broad=Mathf.PerlinNoise(u*17f+seed+8,v*17f+seed+15);
+                    float detail=Mathf.PerlinNoise(u*81f+seed+41,v*81f+seed+9);
+                    float mixed=.65f*broad+.35f*detail;
+                    rock=Mathf.SmoothStep(0,1,Mathf.InverseLerp(13f,34f,slope+(detail-.5f)*4f));
+                    earth=(1-rock)*surface.EarthFraction(u,v,mixed)*Mathf.Lerp(.48f,.95f,mixed);
                 }
                 else
                 {
@@ -118,12 +138,12 @@ namespace Ceylon.Gameplay.FreeKingdom
             data.SetAlphamaps(0,0,alpha);
 
             GameObject ground=Terrain.CreateTerrainGameObject(data);
-            ground.name=UsesGeographicTerrain?"Sri Lanka Geographic Terrain":"Prototype Terrain";
+            ground.name=immersive?"Sri Lankan Highlands and Lowlands":UsesGeographicTerrain?"Sri Lanka Geographic Terrain":"Prototype Terrain";
             ground.transform.SetParent(transform,false);
             ground.transform.localPosition=new Vector3(-size/2,0,-size/2);
             WorldTerrain=ground.GetComponent<Terrain>();
-            WorldTerrain.heightmapPixelError=UsesGeographicTerrain?8:12;
-            WorldTerrain.basemapDistance=180;
+            WorldTerrain.heightmapPixelError=immersive?5:UsesGeographicTerrain?8:12;
+            WorldTerrain.basemapDistance=immersive?380:260;
             Shader terrainShader=Shader.Find("Universal Render Pipeline/Terrain/Lit");
             if (terrainShader!=null)
             {
@@ -150,7 +170,13 @@ namespace Ceylon.Gameplay.FreeKingdom
             RenderSettings.sun=light;
 
             StartingPosition=new Vector3(0,WorldTerrain.SampleHeight(Vector3.zero),0);
-            if(UsesGeographicTerrain)
+            if(immersive)
+            {
+                WaterSystem=gameObject.AddComponent<FreeKingdomWaterSystem>();
+                WaterSystem.InitializeLandscape(WorldTerrain,landscape);
+                landscape.Build(WorldTerrain);
+            }
+            else if(UsesGeographicTerrain)
             {
                 WaterSystem=gameObject.AddComponent<FreeKingdomWaterSystem>();
                 WaterSystem.Initialize(WorldTerrain,setup);
@@ -182,6 +208,7 @@ namespace Ceylon.Gameplay.FreeKingdom
             camera.allowHDR=false;
             var sky=cameraObject.AddComponent<FreeKingdomTropicalSky>();
             sky.Initialize(camera);
+            gameObject.AddComponent<FreeKingdomCinematicLook>().Initialize(camera);
             cameraObject.AddComponent<AudioListener>();
             var rtsCamera=cameraObject.AddComponent<FreeKingdomRTSCamera>();
             rtsCamera.Initialize(WorldTerrain,StartingPosition);
@@ -193,13 +220,12 @@ namespace Ceylon.Gameplay.FreeKingdom
                     InitialSettlement,WorldTerrain,WaterSystem,camera,setup);
                 cycle.RegisterBuilding(InitialSettlement.Shelter.transform,new Vector2(6.8f,5.6f));
             }
-            if(UsesGeographicTerrain)
-            {
-                gameObject.AddComponent<FreeKingdomVegetationSystem>().Initialize(
-                    WorldTerrain,WaterSystem,setup,StartingPosition,rtsCamera);
-            }
+            gameObject.AddComponent<FreeKingdomVegetationSystem>().Initialize(
+                    WorldTerrain,WaterSystem,setup,StartingPosition,rtsCamera,UsesGeographicTerrain);
 
-            if (geographic != null)
+            if(immersive)
+                Debug.Log($"[CEYLON] Authored Sri Lankan landscape ready: {size} x {size} m, terrain resolution {resolution}.");
+            else if (geographic != null)
                 Debug.Log($"[CEYLON] Geographic world ready: {setup.civilization}, {size} x {size} meters, elevation {geographic.MinimumMeters:F1}–{geographic.MaximumMeters:F1} m, terrain {resolution}.");
             else
                 Debug.Log($"[CEYLON] Prototype world ready: {setup.civilization}, {size} x {size} Unity units, terrain {resolution}.");
@@ -212,10 +238,10 @@ namespace Ceylon.Gameplay.FreeKingdom
             var detailed=Resources.Load<Texture2D>("FreeKingdom/Visuals/"+visual);
             if(detailed!=null)
             {
-                float tile=index==0?5f:index==1?5.5f:6f;
+                float tile=index==0?4.3f:index==1?6.7f:5.4f;
                 return new TerrainLayer{name=label+" Natural Surface",diffuseTexture=detailed,
                     normalMapTexture=Resources.Load<Texture2D>("FreeKingdom/Visuals/"+visual+"Normal"),
-                    normalScale=.8f,tileSize=new Vector2(tile,tile),tileOffset=Vector2.zero,smoothness=0,metallic=0};
+                    normalScale=1.0f,tileSize=new Vector2(tile,tile),tileOffset=Vector2.zero,smoothness=0,metallic=0};
             }
             if(UsesGeographicTerrain)
             {
