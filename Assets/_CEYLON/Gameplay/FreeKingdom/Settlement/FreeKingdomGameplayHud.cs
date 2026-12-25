@@ -23,6 +23,7 @@ namespace Ceylon.Gameplay.FreeKingdom
         private Label worldTime;
         private Label commandStatus;
         private System.Action showCategories,showRecruitment,showMilitaryRecruitment;
+        private System.Action<FreeKingdomBuildingKind,bool,System.Action> showMonastery;
         private System.Action<bool> showUnitCommands;
         private System.Action<FreeKingdomBuildingKind> showBuilding;
         private const string MenuPath="FreeKingdom/BuildMenu/";
@@ -215,6 +216,7 @@ namespace Ceylon.Gameplay.FreeKingdom
         public void ShowUnitSelection(bool builder)=>showUnitCommands?.Invoke(builder);
         public void ShowBuildingDetails(FreeKingdomBuildingKind kind)=>showBuilding?.Invoke(kind);
         public void CloseRecruitment()=>ShowCategories();
+        public void OpenMonastery(FreeKingdomBuildingKind kind,bool resident,System.Action action)=>showMonastery?.Invoke(kind,resident,action);
         public void SetProfessionDetails(FreeKingdomProfession role,string job)
         {
             selected.text=FreeKingdomProfessions.Name(role)+" • "+job;
@@ -298,7 +300,7 @@ namespace Ceylon.Gameplay.FreeKingdom
             void CategoryView(int next)
             {
                 index=next;
-                detailPanel.style.left=Length.Percent(23);
+                detailPanel.style.right=StyleKeyword.Auto;detailPanel.style.left=Length.Percent(23);
                 Mode(true,true,false);
                 categoryGrid.Clear();detailGrid.Clear();
                 for(int i=0;i<catalog.Length;i++)
@@ -321,7 +323,7 @@ namespace Ceylon.Gameplay.FreeKingdom
             void Context(string heading)
             {
                 Mode(false,true,false);
-                detailPanel.style.left=10;
+                detailPanel.style.right=StyleKeyword.Auto;detailPanel.style.left=10;
                 title.text=heading;
                 detailGrid.Clear();
             }
@@ -340,6 +342,18 @@ namespace Ceylon.Gameplay.FreeKingdom
                     var r=role;
                     Icon(detailGrid,"FreeKingdom/Professions/"+r,FreeKingdomProfessions.Name(r),()=>train(r));
                 }
+            };
+            showMonastery=(kind,resident,action)=>
+            {
+                Context(kind==FreeKingdomBuildingKind.Vatadageya?"VATADAGEYA":"TEMPLE");
+                detailPanel.style.left=StyleKeyword.Auto;detailPanel.style.right=10;
+                var card=Icon(detailGrid,"FreeKingdom/Professions/BuddhistMonk","Buddhist Monk",action,false,false,false,true);
+                var info=new VisualElement();info.style.width=Length.Percent(47);info.style.paddingLeft=6;
+                detailGrid.Add(info);
+                var name=Text(info,"Buddhist Monk",16);name.style.whiteSpace=WhiteSpace.Normal;
+                var state=Text(info,resident?"Resident • 1 / 1":"No resident • 0 / 1",13);state.style.whiteSpace=WhiteSpace.Normal;
+                var button=new Button(action);button.text=resident?"Select monk":"Invite monk";button.style.height=38;info.Add(button);
+                var back=new Button(Browse);back.text="Back";back.style.height=30;info.Add(back);
             };
             showMilitaryRecruitment=()=>
             {

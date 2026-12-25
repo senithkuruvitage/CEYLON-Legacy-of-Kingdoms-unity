@@ -22,7 +22,7 @@ namespace Ceylon.Gameplay.FreeKingdom
         private bool valid;
         private string reason;
         private Vector3 target;
-        private const float BuildRadius=58f;
+        private const float BuildRadius=120f;
         private float highest,foundationDepth;
         private string lastPlacementMessage;
         private readonly List<FreeKingdomUnitMotor> chainWorkers=new List<FreeKingdomUnitMotor>();
@@ -116,9 +116,9 @@ namespace Ceylon.Gameplay.FreeKingdom
         private bool Check(Vector3 center)
         {
             sites.RemoveAll(s=>s==null);
-            if(sites.Count>=60){reason="Settlement construction limit reached (60)";return false;}
+            if(sites.Count>=90){reason="Settlement construction limit reached (90)";return false;}
             Vector3 fromHome=center-settlement.Site;fromHome.y=0;
-            float buildRadius=pending.Kind==FreeKingdomBuildingKind.Vatadageya?90f:BuildRadius;
+            float buildRadius=pending.Kind==FreeKingdomBuildingKind.Vatadageya?160f:BuildRadius;
             if(fromHome.magnitude+pending.Size.magnitude*.5f>buildRadius)
             {reason="Outside "+buildRadius+"m settlement construction area";return false;}
             var player=view.GetComponent<FreeKingdomPlayerView>();
@@ -128,6 +128,10 @@ namespace Ceylon.Gameplay.FreeKingdom
                 if(pending.Kind==FreeKingdomBuildingKind.Vatadageya?FreeKingdomCultureMeshes.VatadageFootprint(Quaternion.Inverse(rotation)*d,.6f):Mathf.Abs(d.x)<Footprint.x*.5f+.6f&&Mathf.Abs(d.z)<Footprint.y*.5f+.6f)
                 {reason="Player is in the footprint";return false;}
             }
+            Vector3 door=paths.HomeEntrance;
+            Vector3 doorway=door-center;
+            if(Mathf.Abs(doorway.x)<Footprint.x*.5f+1.4f&&Mathf.Abs(doorway.z)<Footprint.y*.5f+1.4f)
+            {reason="Keep the Main House entrance clear";return false;}
             if(!CanAfford()){reason="Need "+pending.Wood+"W "+pending.Stone+"S (have "+settlement.Inventory.Wood+"W "+settlement.Inventory.Stone+"S)";return false;}
             float min=float.MaxValue,max=float.MinValue;
             Vector2 footprint=Footprint;

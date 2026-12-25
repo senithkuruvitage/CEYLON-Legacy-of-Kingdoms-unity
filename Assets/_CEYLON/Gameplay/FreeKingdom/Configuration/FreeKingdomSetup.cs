@@ -21,6 +21,8 @@ namespace Ceylon.Gameplay.FreeKingdom
         public int playerColor, difficulty, mapSize, resources, populationLimit, gameSpeed;
         public int localFriends, localEnemies, worldFriends, worldEnemies;
         public bool customizedTeams, naturalEvents, foreignExpansion, fogOfWar, lockedTeams = true;
+        // Older serialized setups omit this field and continue to use the geographic map.
+        public bool immersiveLandscape;
         public string foreignAttackUnlockAge = "Kingdom";
         public bool foreignAttackRequiresPlayerWarship = true;
         public bool foreignAttackUnlockPermanent = true;

@@ -30,6 +30,7 @@ Shader "CEYLON/Settlement/PrototypeVertexColor"
             #pragma target 3.0
             #pragma vertex Vert
             #pragma fragment Frag
+            #pragma multi_compile_fog
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "Assets/_CEYLON/Resources/FreeKingdom/Sky/DayCycleLighting.hlsl"
@@ -42,14 +43,14 @@ Shader "CEYLON/Settlement/PrototypeVertexColor"
             TEXTURE2D(_VatadageBrick); SAMPLER(sampler_VatadageBrick);
             TEXTURE2D(_VatadageGranite); SAMPLER(sampler_VatadageGranite);
             struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; float4 color : COLOR; float2 uv:TEXCOORD0; float2 surface:TEXCOORD1; };
-            struct Varyings { float4 positionCS : SV_POSITION; float3 positionWS : TEXCOORD0; half3 normalWS : TEXCOORD1; half3 color : COLOR; float4 shadowCoord : TEXCOORD2; float2 uv:TEXCOORD3; float surface:TEXCOORD4; };
+            struct Varyings { float4 positionCS : SV_POSITION; float3 positionWS : TEXCOORD0; half3 normalWS : TEXCOORD1; half3 color : COLOR; float4 shadowCoord : TEXCOORD2; float2 uv:TEXCOORD3; float surface:TEXCOORD4; half fog:TEXCOORD5; };
             Varyings Vert(Attributes input)
             {
                 Varyings o;
                 VertexPositionInputs position=GetVertexPositionInputs(input.positionOS.xyz);
                 o.positionCS=position.positionCS;o.positionWS=position.positionWS;
                 o.normalWS=TransformObjectToWorldNormal(input.normalOS);
-                o.color=input.color.rgb;o.shadowCoord=GetShadowCoord(position);o.uv=input.uv;o.surface=input.surface.x;
+                o.color=input.color.rgb;o.shadowCoord=GetShadowCoord(position);o.uv=input.uv;o.surface=input.surface.x;o.fog=ComputeFogFactor(position.positionCS.z);
                 return o;
             }
             half3 AuthoredToWorkingColor(half3 c)
@@ -126,7 +127,7 @@ Shader "CEYLON/Settlement/PrototypeVertexColor"
                     half diffuse=.09h+.85h*saturate(dot(n,_CeylonLightDir.xyz))*sun.shadowAttenuation;
                     illumination=_CeylonAmbient.rgb*.91h+_CeylonDirectional.rgb*diffuse+CeylonTorchLight(input.positionWS,n);
                 }
-                return half4(albedo*illumination,1);
+                return half4(MixFog(albedo*illumination,input.fog),1);
             }
             ENDHLSL
         }

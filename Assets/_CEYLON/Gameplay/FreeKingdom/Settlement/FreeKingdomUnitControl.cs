@@ -29,6 +29,49 @@ namespace Ceylon.Gameplay.FreeKingdom
         private FreeKingdomInitialSettlement homeSettlement;
         private FreeKingdomMilitarySystem military;
         private int formation;
+        private readonly Dictionary<FreeKingdomConstructionSite,FreeKingdomVillager> monks=new Dictionary<FreeKingdomConstructionSite,FreeKingdomVillager>();
+        internal FreeKingdomResourceNode FindNextWood(Vector3 from)
+        {
+            FreeKingdomResourceNode best=null;float distance=float.MaxValue;
+            foreach(var n in resourceField.Nodes)
+            {
+                if(n==null||n.Depleted||n.Kind!=FreeKingdomResource.Wood)continue;
+                float d=(n.transform.position-from).sqrMagnitude;
+                if(d<distance){distance=d;best=n;}
+            }
+            return best;
+        }
+        private void OpenMonastery(FreeKingdomConstructionSite site)
+        {
+            monks.TryGetValue(site,out var resident);
+            hud.OpenMonastery(site.Kind,resident!=null,()=> {
+                if(site==null||!site.Complete){hud.ShowCategories();return;}
+                monks.TryGetValue(site,out var existing);
+                if(existing!=null)
+                {
+                    ClearSelection();var motor=existing.GetComponent<FreeKingdomUnitMotor>();
+                    if(motor!=null){Add(motor);hud.SetSelected(1);RefreshSelectionMenu();view.GetComponent<FreeKingdomRTSCamera>()?.FocusOn(existing.transform.position);}
+                    return;
+                }
+                var inv=homeSettlement.Inventory;
+                if(inv.Population>=inv.HousingCapacity){hud.SetStatus("Build a house for more population");return;}
+                for(int i=0;i<12;i++)
+                {
+                    float a=i*Mathf.PI/6;
+                    Vector3 point=site.Approach(new Vector3(Mathf.Cos(a),0,Mathf.Sin(a)),1.6f);
+                    if(!paths.Walkable(point))continue;
+                    bool clear=true;
+                    foreach(var u in units)if(u!=null&&(u.transform.position-point).sqrMagnitude<1.2f){clear=false;break;}
+                    if(!clear)continue;
+                    var monk=homeSettlement.Recruit(paths.Ground(point),FreeKingdomProfession.BuddhistMonk);
+                    if(monk==null)break;
+                    monks[site]=monk;AttachVillager(monk);
+                    monk.gameObject.AddComponent<FreeKingdomMonasticLife>().Initialize(site,monk.GetComponent<FreeKingdomUnitMotor>(),paths);
+                    OpenMonastery(site);hud.SetStatus("Buddhist monk resident");return;
+                }
+                hud.SetStatus("No clear place for a resident");
+            });
+        }
         private string CycleFormation()
         {
             formation=(formation+1)%3;
@@ -79,7 +122,7 @@ namespace Ceylon.Gameplay.FreeKingdom
             motor.Initialize(paths,ringMaterial);units.Add(motor);
             if(villager.Profession==FreeKingdomProfession.Builder)
                 villager.gameObject.AddComponent<FreeKingdomBuilder>().Initialize(motor,paths,villager.UnitId);
-            else
+            else if(villager.Profession!=FreeKingdomProfession.BuddhistMonk)
             {
                 var gatherer=villager.gameObject.AddComponent<FreeKingdomGatherer>();
                 gatherer.Initialize(motor,paths,homeSettlement,villager.UnitId);
@@ -87,6 +130,8 @@ namespace Ceylon.Gameplay.FreeKingdom
                 if(villager.Profession==FreeKingdomProfession.Farmer)construction.AssignNewFarmer(gatherer);
                 else if(villager.Profession==FreeKingdomProfession.Fisherman&&resourceField.FishingSpot!=null)
                     gatherer.Assign(resourceField.FishingSpot);
+                else if(villager.Profession==FreeKingdomProfession.Woodcutter)
+                {var tree=FindNextWood(villager.transform.position);if(tree!=null)gatherer.Assign(tree);}
             }
             military.RegisterVillager(villager);
         }
@@ -177,7 +222,7 @@ namespace Ceylon.Gameplay.FreeKingdom
                     string job=b!=null&&b.Busy?b.JobStatus:g!=null&&g.Busy?g.JobStatus:
                         f!=null?f.JobStatus:u.HasRoute?"Moving":"Idle";
                     var worker=u.GetComponent<FreeKingdomVillager>();
-                    if(worker!=null)hud.SetProfessionDetails(worker.Profession,job);
+                    if(worker!=null)hud.SetProfessionDetails(worker.Profession,worker.Profession==FreeKingdomProfession.BuddhistMonk?(u.HasRoute?"Walking":"Monastic resident"):job);
                     else hud.SetSelectionDetails((f!=null?f.Kind.ToString():"Unit")+" • "+job);
                 }
                 else if(selected.Count>1)hud.SetSelected(selected.Count);
@@ -290,6 +335,7 @@ namespace Ceylon.Gameplay.FreeKingdom
                     {
                         ClearSelection();
                         if(site.Complete&&site.Kind==FreeKingdomBuildingKind.Barracks)hud.OpenMilitaryRecruitment();
+                        else if(site.Complete&&(site.Kind==FreeKingdomBuildingKind.Temple||site.Kind==FreeKingdomBuildingKind.Vatadageya))OpenMonastery(site);
                         else hud.ShowBuildingDetails(site.Kind);
                         hud.SetStatus(site.Complete?"Construction complete":"Under construction");
                         return;
@@ -414,6 +460,7 @@ namespace Ceylon.Gameplay.FreeKingdom
                 targets[i].GetComponent<FreeKingdomFighter>()?.Cancel();
                 targets[i].GetComponent<FreeKingdomBuilder>()?.Cancel();
                 targets[i].GetComponent<FreeKingdomGatherer>()?.Cancel();
+                targets[i].GetComponent<FreeKingdomMonasticLife>()?.Suspend();
                 if(targets[i].MoveTo(goal))issued++;
                 else
                 {

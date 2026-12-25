@@ -74,7 +74,7 @@ namespace Ceylon.UI
 
         private int region,emblem,playerColor,difficulty=1,mapSize=1,resources=1,
             populationIndex=0,speedIndex=1;
-        private bool custom,editingTeams,naturalEvents=true,foreignExpansion=true,fogOfWar=true;
+        private bool custom,editingTeams,naturalEvents=true,foreignExpansion=true,fogOfWar=true,immersiveLandscape=true;
         private TextField kingdomName,rulerName;
         private Label flag,marker,status;
         private readonly Button[] colorSwatches =
@@ -354,6 +354,11 @@ namespace Ceylon.UI
             Section(p,T("WORLD SETTINGS","ලෝක සැකසුම්","உலக அமைப்புகள்"));
             SelectOption(p,T("Map Size","සිතියමේ ප්‍රමාණය","வரைபட அளவு"),
                 new[]{T("Small","කුඩා","சிறிய"),T("Medium","මධ්‍යම","நடுத்தர"),T("Large","විශාල","பெரிய")},()=>mapSize,i=>mapSize=i);
+            var landscapeToggle=Toggle(p,T("Sri Lankan Landscape","ශ්‍රී ලාංකික භූ දර්ශනය","இலங்கை நிலப்பரப்பு"),()=>immersiveLandscape,v=>immersiveLandscape=v);
+            landscapeToggle.tooltip=T("On: authored island biomes. Off: geographic terrain. Sri Lanka only.",
+                "සක්‍රිය: දිවයිනේ භූ දර්ශන. අක්‍රිය: භූගෝලීය සිතියම. ශ්‍රී ලංකාවට පමණි.",
+                "இயக்கம்: வடிவமைத்த நிலப்பரப்பு. முடக்கம்: புவியியல் வரைபடம். இலங்கைக்கு மட்டும்.");
+            landscapeToggle.style.height=32;landscapeToggle.style.minHeight=32;landscapeToggle.style.marginTop=2;
             SelectOption(p,T("Starting Resources","ආරම්භක සම්පත්","தொடக்க வளங்கள்"),
                 new[]{T("Limited","සීමිත","குறைவான"),T("Standard","සාමාන්‍ය","நிலையான"),T("Abundant","බහුල","அதிகமான")},()=>resources,i=>resources=i);
             SelectOption(p,T("Population Limit (per kingdom)","ජනගහන සීමාව (රාජධානියකට)","மக்கள்தொகை வரம்பு"),
@@ -364,16 +369,17 @@ namespace Ceylon.UI
             Toggle(p,T("Fog of War","ගවේෂණය නොකළ ප්‍රදේශ සඟවන්න","போர் மூடுபனி"),()=>fogOfWar,v=>fogOfWar=v);
             Toggle(p,T("Foreign Expansion","විදේශ ව්‍යාප්තිය","வெளிநாட்டு விரிவாக்கம்"),()=>foreignExpansion,v=>{foreignExpansion=v;RefreshCounts();});
             // An intentionally concise rule description, not a promise of implemented AI.
-            L(p,T("Locked alliances · Overseas attacks unlock after Kingdom Age and first warship",
+            var rule=L(p,T("Locked alliances · Overseas attacks unlock after Kingdom Age and first warship",
                 "ස්ථිර මිත්‍රත්ව · රාජධානි යුගය සහ පළමු යුධ නැවෙන් පසු විදේශ ප්‍රහාර",
                 "நிலையான கூட்டணி · இராச்சிய யுகம் மற்றும் முதல் போர்க்கப்பலுக்குப் பின் வெளிநாட்டு தாக்குதல்"),"ck3-rule");
+            rule.style.minHeight=44;rule.style.marginTop=3;rule.style.fontSize=16;
         }
 
         private void Reset()
         {
             parent.Clear();region=emblem=playerColor=0;
             difficulty=mapSize=resources=speedIndex=1;populationIndex=0;
-            custom=editingTeams=false;naturalEvents=foreignExpansion=fogOfWar=true;
+            custom=editingTeams=false;naturalEvents=foreignExpansion=fogOfWar=immersiveLandscape=true;
             Build();
         }
 
@@ -439,7 +445,7 @@ namespace Ceylon.UI
                 localFriends=appliedCounts[0],localEnemies=appliedCounts[1],
                 worldFriends=foreignExpansion?appliedCounts[2]:0,worldEnemies=foreignExpansion?appliedCounts[3]:0,
                 customizedTeams=custom,naturalEvents=naturalEvents,foreignExpansion=foreignExpansion,
-                fogOfWar=fogOfWar,kingdoms=BuildRoster()
+                fogOfWar=fogOfWar,immersiveLandscape=regionId[region]=="sri_lanka"&&immersiveLandscape,kingdoms=BuildRoster()
             };
             var manager = GameManager.Instance;
             var session = manager == null ? null : manager.GetComponent<FreeKingdomSession>();

@@ -6,7 +6,7 @@ namespace Ceylon.Gameplay.FreeKingdom
     [DisallowMultipleComponent]
     internal sealed class FreeKingdomGatherer : MonoBehaviour
     {
-        private enum Stage { Idle, RetryNode, ToNode, Gathering, RetryHome, ToHome, WaitingCrop }
+        private enum Stage { Idle, RetryNode, ToNode, Gathering, RetryHome, ToHome, EnterHome, ExitHome, WaitingCrop }
         private Stage stage;
         private FreeKingdomUnitMotor motor;
         private FreeKingdomGroundPaths paths;
@@ -28,16 +28,19 @@ namespace Ceylon.Gameplay.FreeKingdom
         public bool Working=>stage==Stage.Gathering&&!motor.HasRoute;
         public FreeKingdomRiceStage RiceStage=>Farm&&node.Paddy!=null?node.Paddy.State:FreeKingdomRiceStage.Fallow;
         public bool Carrying=>carried>0;
+        public bool CarryingWood=>carried>0&&carriedKind==FreeKingdomResource.Wood;
+        public bool Chopping=>Working&&node!=null&&node.Kind==FreeKingdomResource.Wood&&!node.TreeFelled;
+        public bool PickingLogs=>Working&&node!=null&&node.Kind==FreeKingdomResource.Wood&&node.TreeFelled&&!node.TreeFalling;
         private const int Capacity=10;
         private const float GatherSeconds=2.5f;
         public int Carried=>carried;
         public bool Busy=>stage!=Stage.Idle;
-        public string JobStatus=>stage==Stage.RetryHome?"Finding storage route":stage==Stage.ToHome&&waitAtHome?"Returning while rice grows":stage==Stage.ToHome?
+        public string JobStatus=>stage==Stage.RetryHome?"Finding storage route":stage==Stage.ToHome&&waitAtHome?"Returning while rice grows":(stage==Stage.ToHome||stage==Stage.EnterHome)?
             "Delivering "+carried+" "+carriedKind:stage==Stage.RetryNode?"Finding resource route":stage==Stage.ToNode?
             "Going to "+(node!=null?node.Kind.ToString():"resource"):stage==Stage.Gathering?
             (Farm&&node.Paddy!=null?node.Paddy.State.ToString()+(node.Paddy.Ripe?" rice":node.Paddy.State==FreeKingdomRiceStage.Fallow?" • prepare field":""):
-            node!=null&&node.IsFishingSpot?"Fishing":"Gathering "+(node!=null?node.Kind.ToString():"resource")):
-            stage==Stage.WaitingCrop?"Waiting for rice to ripen":"Idle";
+            Chopping?"Chopping tree":node!=null&&node.TreeFalling?"Tree falling":PickingLogs?"Collecting logs":node!=null&&node.IsFishingSpot?"Fishing":"Gathering "+(node!=null?node.Kind.ToString():"resource")):
+            stage==Stage.ExitHome?"Returning to work":stage==Stage.WaitingCrop?"Waiting for rice to ripen":"Idle";
         public void SetConstruction(FreeKingdomConstructionController system)
         {construction=system;progression=system.GetComponent<FreeKingdomProgression>();}
         public void Initialize(FreeKingdomUnitMotor movement,FreeKingdomGroundPaths navigation,
@@ -77,7 +80,7 @@ namespace Ceylon.Gameplay.FreeKingdom
             var farm=Farm?node.GetComponentInParent<FreeKingdomConstructionSite>():null;
             Vector3 p=farm!=null?farm.transform.TransformPoint(new Vector3(farmRow%2==0?-1.7f:1.7f,0,
                     -1.65f+(farmRow%3)*1.55f)):
-                node.IsFishingSpot?node.transform.position:node.transform.position+direction*(node.FootprintRadius+1.15f);
+                node.IsFishingSpot?node.transform.position:node.transform.position+direction*(node.FootprintRadius+(node.Kind==FreeKingdomResource.Wood?.68f:1.15f));
             if(farm!=null&&(!paths.Walkable(p)||Mathf.Abs(paths.Ground(p).y-farm.transform.position.y)>.45f))
                 p=farm.Approach(direction,1.0f);
             if(!paths.Walkable(p)||!motor.MoveTo(p))
@@ -90,6 +93,12 @@ namespace Ceylon.Gameplay.FreeKingdom
         }
         private bool GoHome()
         {
+            if(CarryingWood)
+            {
+                Vector3 door=paths.HomeEntrance;
+                if(!motor.MoveTo(door))return false;
+                destination=door;stage=Stage.ToHome;return true;
+            }
             if(approach%8==0&&construction!=null&&construction.TryNearestStorehouse(motor,angle,out destination))
             {stage=Stage.ToHome;approach++;return true;}
             float a=angle+(approach++%8)*Mathf.PI*.25f;
@@ -105,6 +114,7 @@ namespace Ceylon.Gameplay.FreeKingdom
         private void ContinueNode()
         {
             approach=0;
+            if(node!=null&&!Farm&&node.Depleted&&node.Kind==FreeKingdomResource.Wood)node=construction?.GetComponent<FreeKingdomUnitControl>()?.FindNextWood(transform.position);
             if(node==null||(!Farm&&node.Depleted)){stage=Stage.Idle;return;}
             Retry(false);
         }
@@ -124,7 +134,7 @@ namespace Ceylon.Gameplay.FreeKingdom
                 timer-=Time.deltaTime;if(timer>0)return;
                 if(stage==Stage.RetryNode)
                 {
-                    if(node==null||(!Farm&&node.Depleted)){stage=Stage.Idle;return;}
+                    if(node==null||(!Farm&&node.Depleted)){ContinueNode();return;}
                     // A worker waits at an exhausted farm; it pays for a new crop only at the farm.
                     if(!GoNode())timer=approach%8==0?2.0f:.4f;
                 }
@@ -133,16 +143,16 @@ namespace Ceylon.Gameplay.FreeKingdom
             }
             if(stage==Stage.ToNode)
             {
-                if(node==null||(!Farm&&node.Depleted)){motor.StopRoute();stage=Stage.Idle;return;}
+                if(node==null||(!Farm&&node.Depleted)){motor.StopRoute();ContinueNode();return;}
                 if(motor.HasRoute)return;
                 if(!Reached()){Retry(false);return;}
-                stage=Stage.Gathering;timer=GatherSeconds*(progression!=null&&progression.Tools ? .8f : 1f);
+                stage=Stage.Gathering;timer=(node.Kind==FreeKingdomResource.Wood&&!node.TreeFelled?4.8f:GatherSeconds)*(progression!=null&&progression.Tools ? .8f : 1f);
                 Vector3 facing=node.IsFishingSpot?node.FishingDirection:node.transform.position-transform.position;
                 facing.y=0;if(facing.sqrMagnitude>.01f)transform.rotation=Quaternion.LookRotation(facing);
             }
             if(stage==Stage.Gathering)
             {
-                if(node==null||(!Farm&&node.Depleted)){stage=Stage.Idle;return;}
+                if(node==null||(!Farm&&node.Depleted)){ContinueNode();return;}
                 if(!Reached()){Retry(false);return;}
                 if(Farm&&node.Paddy!=null&&!node.Paddy.Ripe)
                 {
@@ -159,6 +169,12 @@ namespace Ceylon.Gameplay.FreeKingdom
                     return;
                 }
                 timer-=Time.deltaTime;if(timer>0)return;
+                if(node.Kind==FreeKingdomResource.Wood&&!node.TreeFelled)
+                {
+                    if(node.BeginFelling(transform.position)){timer=2.5f;return;}
+                    timer=.3f;return;
+                }
+                if(node.Kind==FreeKingdomResource.Wood&&node.TreeFalling){timer=.3f;return;}
                 carriedKind=node.Kind;carried=node.Take(Farm?20:Capacity);
                 if(carried>0){approach=0;Retry(true);}else ContinueNode();
                 return;
@@ -167,9 +183,26 @@ namespace Ceylon.Gameplay.FreeKingdom
             {
                 if(motor.HasRoute)return;
                 if(!Reached()){Retry(true);return;}
+                if(CarryingWood)
+                {
+                    if(motor.MoveTo(paths.HomeInterior)){destination=paths.HomeInterior;stage=Stage.EnterHome;}
+                    else Retry(true);
+                    return;
+                }
                 if(carried>0){settlement.Inventory.Add(carriedKind,carried);carried=0;}
                 if(waitAtHome&&node!=null&&node.Paddy!=null&&!node.Paddy.Ripe){stage=Stage.WaitingCrop;return;}
                 waitAtHome=false;ContinueNode();
+            }
+            if(stage==Stage.EnterHome)
+            {
+                if(motor.HasRoute)return;
+                if(!Reached()){Retry(true);return;}
+                settlement.Inventory.Add(carriedKind,carried);carried=0;
+                destination=paths.HomeEntrance;stage=Stage.ExitHome;motor.MoveTo(destination);
+            }
+            else if(stage==Stage.ExitHome&&!motor.HasRoute)
+            {
+                if(Reached())ContinueNode();else motor.MoveTo(destination);
             }
         }
     }

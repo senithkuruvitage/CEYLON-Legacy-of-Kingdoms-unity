@@ -10,12 +10,13 @@ namespace Ceylon.Gameplay.FreeKingdom
         private FreeKingdomGroundPaths navigation;
         private List<Vector3> route;
         private int next;
+        private float currentSpeed;
         public bool HasRoute=>route!=null&&next<route.Count;
         public bool TryGetDestination(out Vector3 destination)
         {
             destination=HasRoute?route[route.Count-1]:transform.position;return HasRoute;
         }
-        public void StopRoute(){route=null;next=0;}
+        public void StopRoute(){route=null;next=0;currentSpeed=0;}
         private LineRenderer ring;
         public float Speed {get;set;}=3.2f;
         public float RingRadius {get;set;}=.66f;
@@ -56,7 +57,9 @@ namespace Ceylon.Gameplay.FreeKingdom
                 float d=delta.magnitude;
                 if(d>.025f)
                 {
-                    Vector3 step=p+delta/d*Mathf.Min(d,Speed*Mathf.Min(Time.deltaTime,.05f));
+                    float desired=next==route.Count-1?Mathf.Min(Speed,Mathf.Max(.25f,Mathf.Sqrt(12f*d))):Speed;
+                    currentSpeed=Mathf.MoveTowards(currentSpeed,desired,8f*Time.deltaTime);
+                    Vector3 step=p+delta/d*Mathf.Min(d,currentSpeed*Mathf.Min(Time.deltaTime,.05f));
                     if(navigation.Walkable(step))
                     {
                         transform.position=navigation.Ground(step);
@@ -64,7 +67,7 @@ namespace Ceylon.Gameplay.FreeKingdom
                     }
                     else { route=null;next=0; }
                 }
-                else next++;
+                else {next++;if(!HasRoute)currentSpeed=0;}
             }
             if(ring!=null&&ring.enabled)UpdateRing();
         }
