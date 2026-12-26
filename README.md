@@ -256,52 +256,6 @@ The project targets a scalable PC experience, including lower-spec integrated gr
 | Advanced governance and living society | Planned |
 | Release builds and performance certification | Pending |
 
-## Roadmap
-
-### Phase 1 — Stable, Playable Settlement
-
-- [x] Unity core architecture and game-mode foundation
-- [x] Free Kingdom gameplay prototype
-- [x] Resource gathering and construction systems
-- [x] RTS and first-person camera integration
-- [x] Day and night environment
-- [ ] Full regression testing and stable save/load
-- [ ] Refined pathfinding and construction placement
-
-### Phase 2 — Visual Heritage and Living World
-
-- [x] Initial detailed Vatadageya replacement model
-- [ ] High-quality royal palace and Thuparamaya monastery complex
-- [ ] Historical architecture library with modular building assets
-- [ ] More realistic character models, rigs and animations
-- [ ] Detailed indigenous vegetation, water and wildlife
-- [ ] Level-of-detail, texture and lighting optimization
-
-### Phase 3 — Kingdom Management
-
-- [ ] Family and profession-driven settlement simulation
-- [ ] Trade routes, markets, taxation and treasury
-- [ ] Agricultural irrigation and reservoir systems
-- [ ] Royal council, laws, citizen satisfaction and governance
-- [ ] Diplomacy, independent settlements and strategic conflict
-
-### Phase 4 — Historical Campaigns and Release
-
-- [ ] Researched campaign scenarios and historical storytelling
-- [ ] Sinhala, Tamil and English localization completion
-- [ ] Accessibility, balance and playtesting
-- [ ] Desktop builds, optimization and release documentation
-
-Roadmap items are priorities, not promised release dates.
-
-## Contributing and Feedback
-
-This project is currently maintained as an independent development effort.
-
-Authorized collaborators should use focused feature branches, descriptive commits and pull requests. Feedback, historical corrections, performance observations and reproducible bug reports are especially valuable.
-
-Before reporting an issue, include the Unity version, operating system, reproduction steps and relevant Console errors or screenshots.
-
 ## Rights, Credits and Third-Party Assets
 
 **Project creator and developer:** [Senith Kuruvitage](https://github.com/senithkuruvitage).
