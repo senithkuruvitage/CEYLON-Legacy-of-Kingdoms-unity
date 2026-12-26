@@ -34,6 +34,7 @@ namespace Ceylon.Gameplay.FreeKingdom
         private readonly Dictionary<int,Mesh> realmBuildingMeshes=new Dictionary<int,Mesh>();
         private Mesh realmWood,realmFood,realmCrops;
         private readonly Dictionary<int,Mesh> horses=new Dictionary<int,Mesh>();
+        internal bool PeacefulAge=>progression==null||progression.Age==0;
         public bool PlayerArms=>progression!=null&&progression.Arms;
         private int realmIndex,difficulty;
         private int campIndex=-1;
@@ -308,6 +309,7 @@ namespace Ceylon.Gameplay.FreeKingdom
         }
         public FreeKingdomCombatant FindNearbyEnemyUnit(FreeKingdomCombatant actor,float range)
         {
+            if(PeacefulAge)return null;
             FreeKingdomCombatant best=null;float min=range*range;
             foreach(var enemy in actors)
             {
@@ -319,6 +321,7 @@ namespace Ceylon.Gameplay.FreeKingdom
         }
         public FreeKingdomCombatant FindHostile(FreeKingdomCombatant actor,float range)
         {
+            if(PeacefulAge)return null;
             FreeKingdomCombatant best=null;float min=range*range;
             foreach(var enemy in actors)
             {
@@ -331,7 +334,7 @@ namespace Ceylon.Gameplay.FreeKingdom
         public FreeKingdomCombatant PickHostile(Ray ray,float max)
         {
             FreeKingdomCombatant best=null;
-            if(player==null)return null;
+            if(player==null||PeacefulAge)return null;
             foreach(var actor in actors)
             {
                 if(actor==null||!actor.Alive||actor.Team==player.team||actor.Pick==null)continue;

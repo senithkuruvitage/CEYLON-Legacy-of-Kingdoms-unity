@@ -40,6 +40,7 @@ namespace Ceylon.Gameplay.FreeKingdom
         public bool IsExploring {get;private set;}
         internal bool BlocksStrategyInput=>IsExploring||returning||lastSwitchFrame==Time.frameCount;
         internal bool HasAvatar=>avatar!=null;
+        internal bool CanMapTravel=>Playing&&!returning&&(!IsExploring||!lookCaptured)&&lastSwitchFrame!=Time.frameCount;
         public Vector3 PlayerPosition=>avatar!=null?avatar.position:transform.position;
         internal void Initialize(FreeKingdomInitialSettlement home,FreeKingdomGroundPaths nav,FreeKingdomSetup setup,
             FreeKingdomGameplayHud panel,System.Action prepare)
@@ -111,7 +112,7 @@ namespace Ceylon.Gameplay.FreeKingdom
         }
         internal bool TryTeleport(Vector3 point)
         {
-            if(avatar==null||body==null||BlocksStrategyInput||!paths.InsideWorld(point))return false;
+            if(avatar==null||body==null||!CanMapTravel||!paths.InsideWorld(point))return false;
             float surface=0,depth=0;bool wet=water!=null&&water.TrySample(point,out surface,out depth,out _);
             if(!wet&&!paths.Walkable(point))return false;
             if(worldTerrain!=null)

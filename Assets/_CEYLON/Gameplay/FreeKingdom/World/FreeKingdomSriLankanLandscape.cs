@@ -14,7 +14,7 @@ namespace Ceylon.Gameplay.FreeKingdom
         internal const float Range=480f;
         private const float FallsZ=285f;
         private static readonly Vector2 Pond=new Vector2(-244,-155),Tank=new Vector2(-355,120);
-        private static readonly Vector2 Cave=new Vector2(-248,190);
+        private static readonly Vector2 Cave=new Vector2(-248,190), WetCave=new Vector2(-325,-25);
         private float size,seed;
         private Terrain terrain;
         internal void Configure(float worldSize,float terrainSeed){size=worldSize;seed=terrainSeed;}
@@ -32,6 +32,7 @@ namespace Ceylon.Gameplay.FreeKingdom
         internal bool TryWaterSurface(Vector3 p,out float level,out Vector3 current)
         {
             current=Vector3.zero;level=0;
+            if(Ellipse(p.x,p.z,WetCave,9,19)<=1f){level=23.5f;return true;}
             if(Mathf.Abs(p.x-RiverX(p.z))<=RiverWidth(p.z))
             {
                 level=RiverLevel(p.z);
@@ -124,15 +125,18 @@ namespace Ceylon.Gameplay.FreeKingdom
             h=Basin(h,x,z,Pond,32,24,19);
             h=Basin(h,x,z,Tank,49,35,23);
             // Level approach beneath the separate open-ended rock shelter mesh.
-            float cave=Ellipse(x,z,Cave,18,22);
-            h=Mathf.Lerp(23f,h,Smooth((cave-1.0f)/.75f));
+            float cave=Ellipse(x,z,Cave,38,66);
+            h=Mathf.Lerp(23f,h,Smooth((cave-1.0f)/.35f));
+            float wet=Ellipse(x,z,WetCave,32,53);
+            h=Mathf.Lerp(25f,h,Smooth((wet-1f)/.35f));
+            h=Basin(h,x,z,WetCave,9,19,23.5f);
             return Mathf.Clamp(h,1,Range-5);
         }
         internal bool IsWater(Vector3 p)
         {
             return TryWaterSurface(p,out _,out _);
         }
-        internal bool CaveReserve(Vector3 p)=>Mathf.Abs(p.x-Cave.x)<11f&&Mathf.Abs(p.z-Cave.y)<15f;
+        internal bool CaveReserve(Vector3 p)=>(Mathf.Abs(p.x-Cave.x)<38f&&Mathf.Abs(p.z-Cave.y)<66f)||(Mathf.Abs(p.x-WetCave.x)<32f&&Mathf.Abs(p.z-WetCave.y)<53f);
         internal byte LandCover(float x,float z)
         {
             if(IsWater(new Vector3(x,0,z)))return 80;
@@ -177,7 +181,9 @@ namespace Ceylon.Gameplay.FreeKingdom
             Stream(water);
             Pool(Pond,32,24,19,water,"Forest pond");
             Pool(Tank,49,35,23,water,"Ancient reservoir");
-            MakeCave();
+            MakeCave(Cave,55f,30f,46f,"Highland granite cavern");
+            MakeCave(WetCave,42f,25f,34f,"Flooded mountain cavern");
+            Pool(WetCave,9,19,23.5f,water,"Underground lake");
             Debug.Log("[CEYLON] Sri Lankan Landscape: river, cascade, pond, reservoir, highlands, cliffs, grasslands and open rock shelter.");
         }
         private void Add(string name,List<Vector3> v,List<int> t,List<Vector2> uv,Material mat,bool collision=false)
@@ -237,32 +243,35 @@ namespace Ceylon.Gameplay.FreeKingdom
             }
             Add(name,v,t,uv,water);
         }
-        private void MakeCave()
+        private void MakeCave(Vector2 center,float halfLength,float width,float peak,string name)
         {
             // Real convex/concave shell, no solid collider across the entrance.
             // Design the shelter as a naturally weathered overhang with both ends open.
             Shader shader=Shader.Find("Universal Render Pipeline/Lit");
             if(shader==null)return;
             var mat=new Material(shader){name="Weathered granite cave"};
-            mat.SetColor("_BaseColor",new Color(.33f,.31f,.27f));
+            mat.SetColor("_BaseColor",new Color(.72f,.68f,.60f));
             var rock=Resources.Load<Texture2D>("FreeKingdom/Visuals/GroundRock");
             if(rock!=null)mat.SetTexture("_BaseMap",rock);
             var normal=Resources.Load<Texture2D>("FreeKingdom/Visuals/GroundRockNormal");
             if(normal!=null){mat.SetTexture("_BumpMap",normal);mat.EnableKeyword("_NORMALMAP");}
             mat.SetFloat("_Smoothness",.09f);materials.Add(mat);
             var v=new List<Vector3>();var t=new List<int>();var uv=new List<Vector2>();
-            const int rings=14,segments=24;
-            float y=terrain.SampleHeight(new Vector3(Cave.x,0,Cave.y))+terrain.transform.position.y-.28f;
+            const int rings=48,segments=40;
+            float y=(center==WetCave?25f:23f)+terrain.transform.position.y-1.2f;
             for(int skin=0;skin<2;skin++)
             for(int j=0;j<=rings;j++)
             for(int i=0;i<=segments;i++)
             {
-                float q=j/(float)rings,a=i*Mathf.PI/segments,z=Cave.y+Mathf.Lerp(-12,12,q);
-                float irregular=.45f*Mathf.Sin(a*7+q*11)+.25f*Mathf.Cos(q*19-a*4);
-                float innerX=3.55f+.45f*Mathf.Sin(q*4),innerY=3.7f+.5f*Mathf.Sin(q*5);
-                float rx=skin==0?innerX:7.1f+irregular,ry=skin==0?innerY:6.8f+irregular;
-                v.Add(new Vector3(Cave.x+Mathf.Cos(a)*rx,y+Mathf.Sin(a)*ry,z));
-                uv.Add(new Vector2(a*2.4f,q*7));
+                float q=j/(float)rings,a=i*Mathf.PI/segments,z=center.y+Mathf.Lerp(-halfLength,halfLength,q);
+                float irregular=1.3f*Mathf.Sin(a*7+q*11)+.65f*Mathf.Cos(q*19-a*4);
+                float chamber=Mathf.Pow(Mathf.Sin(q*Mathf.PI),2);
+                float innerX=6f+chamber*10f+irregular*.45f,innerY=7f+chamber*12f+irregular*.5f;
+                float rx=skin==0?innerX:width*(.58f+.42f*chamber)+irregular;
+                float ry=skin==0?innerY:peak*(.35f+.65f*chamber)+irregular;
+                float bend=3f*Mathf.Sin(q*Mathf.PI*2);
+                v.Add(new Vector3(center.x+bend+Mathf.Cos(a)*rx,y+Mathf.Sin(a)*ry,z));
+                uv.Add(new Vector2(a*rx*.35f,q*halfLength*.7f));
             }
             int layer=(rings+1)*(segments+1);
             for(int skin=0;skin<2;skin++)
@@ -288,7 +297,7 @@ namespace Ceylon.Gameplay.FreeKingdom
                 int a=j*(segments+1)+i,b=a+segments+1,c=a+layer,d=b+layer;
                 t.AddRange(new[]{a,c,b,b,c,d});
             }
-            Add("Walk-through granite cave",v,t,uv,mat,true);
+            Add(name,v,t,uv,mat,true);
         }
         private void OnDestroy()
         {

@@ -117,7 +117,7 @@ namespace Ceylon.Gameplay.FreeKingdom
             gameObject.AddComponent<FreeKingdomWildlife>().Initialize(terrain,water,view,view.GetComponent<FreeKingdomRTSCamera>(),playerView,paths,settlement.Site);
             minimap=gameObject.AddComponent<FreeKingdomMinimap>();
             minimap.Initialize(terrain,water,view.GetComponent<FreeKingdomRTSCamera>(),playerView,hud,settlement.Site,units,
-                ()=>playerSelected,point=>TeleportSelected(point));
+                ()=>playerSelected,point=>TeleportSelected(point,true));
             Debug.Log("[CEYLON] RTS unit controls ready: left click / drag, Shift add, right click move.");
         }
 
@@ -438,11 +438,14 @@ namespace Ceylon.Gameplay.FreeKingdom
             if(moveCommand!=null)StopCoroutine(moveCommand);
             moveCommand=StartCoroutine(IssueMove(new List<FreeKingdomUnitMotor>(selected),hit.point));
         }
-        private void TeleportSelected(Vector3 point)
+        private void TeleportSelected(Vector3 point,bool fromMap=false)
         {
-            if(!playerSelected||playerView==null||playerView.BlocksStrategyInput||construction!=null&&construction.IsPlacing)return;
+            if((!fromMap&&!playerSelected)||playerView==null||!playerView.CanMapTravel||construction!=null&&construction.IsPlacing)return;
             if(playerView.TryTeleport(point))
+            {
+                if(!playerView.IsExploring)view.GetComponent<FreeKingdomRTSCamera>()?.FocusOn(playerView.PlayerPosition);
                 hud.SetStatus("Player teleported • Press V to explore");
+            }
             else hud.SetStatus("Player destination blocked: choose open land or water");
         }
         private IEnumerator IssueGather(List<FreeKingdomUnitMotor> targets,FreeKingdomResourceNode node)

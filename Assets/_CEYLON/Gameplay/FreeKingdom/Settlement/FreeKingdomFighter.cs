@@ -22,7 +22,7 @@ namespace Ceylon.Gameplay.FreeKingdom
         public bool OnMission=>mission!=null&&mission.Alive;
         public void AssignMission(FreeKingdomCombatant objective)
         {
-            if(objective==null||!objective.Alive||objective.Team==actor.Team)return;
+            if(world==null||world.PeacefulAge||objective==null||!objective.Alive||objective.Team==actor.Team)return;
             mission=objective;autonomous=true;Attack(objective);
         }
         public void Initialize(FreeKingdomCombatant identity,FreeKingdomUnitMotor movement,
@@ -38,7 +38,7 @@ namespace Ceylon.Gameplay.FreeKingdom
         {target=null;mission=null;engaging=false;autoDefense=false;resumeMove=false;defenseCooldown=.35f;motor.StopRoute();}
         public bool Attack(FreeKingdomCombatant enemy)
         {
-            if(enemy==null||!enemy.Alive||enemy.Team==actor.Team)return false;
+            if(world==null||world.PeacefulAge||enemy==null||!enemy.Alive||enemy.Team==actor.Team)return false;
             autoDefense=false;resumeMove=false;target=enemy;engaging=true;motor.StopRoute();routeAttempt=0;repath=.04f+(Mathf.Abs(Mathf.RoundToInt(transform.position.x * 10f) % 7)*.03f);return true;
         }
         private void BeginDefense(FreeKingdomCombatant enemy)
@@ -59,6 +59,7 @@ namespace Ceylon.Gameplay.FreeKingdom
         private void Update()
         {
             if(actor==null||!actor.Alive||GameManager.Instance==null||GameManager.Instance.CurrentState!=GameState.Playing)return;
+            if(world.PeacefulAge){if(target!=null||mission!=null||engaging)Cancel();return;}
             float dt=Time.deltaTime;
             cooldown=Mathf.Max(0,cooldown-dt);repath-=dt;scan-=dt;
             if(target!=null&&(!target.Alive||target.Team==actor.Team))target=null;

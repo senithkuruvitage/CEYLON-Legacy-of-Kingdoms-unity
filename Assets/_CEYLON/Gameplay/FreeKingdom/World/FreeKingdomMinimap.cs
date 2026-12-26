@@ -23,9 +23,11 @@ namespace Ceylon.Gameplay.FreeKingdom
         private Action<Vector3> teleport;
         private Vector3 origin,home,center;
         private float worldSize,span,refresh;
-        private bool local=true,followPlayer;
+        private bool local=true,followPlayer=true;
         private Label scale;
         private Image image;
+        private VisualElement mapPanel;
+        private bool expanded;
         internal void Initialize(Terrain ground,FreeKingdomWaterSystem wet,FreeKingdomRTSCamera camera,
             FreeKingdomPlayerView avatar,FreeKingdomGameplayHud panel,Vector3 settlement,IReadOnlyList<FreeKingdomUnitMotor> workers,
             Func<bool> isSelected,Action<Vector3> movePlayer)
@@ -35,7 +37,7 @@ namespace Ceylon.Gameplay.FreeKingdom
             origin=ground.transform.position;worldSize=ground.terrainData.size.x;
             output=new Texture2D(Pixels,Pixels,TextureFormat.RGBA32,false){name="CEYLON topographic minimap",filterMode=FilterMode.Bilinear,wrapMode=TextureWrapMode.Clamp};
             Bake();
-            var container=new VisualElement();
+            var container=new VisualElement();mapPanel=container;
             container.style.position=Position.Absolute;container.style.right=10;container.style.bottom=10;container.style.width=230;
             container.style.paddingLeft=4;container.style.paddingRight=4;container.style.paddingTop=3;container.style.paddingBottom=4;
             var header=new VisualElement();header.style.flexDirection=FlexDirection.Row;header.style.justifyContent=Justify.SpaceBetween;
@@ -46,9 +48,10 @@ namespace Ceylon.Gameplay.FreeKingdom
             button.style.fontSize=10;button.style.marginTop=0;button.style.marginBottom=0;header.Add(button);container.Add(header);
             var follow=new Button(()=>{followPlayer=!followPlayer;local=true;refresh=0;RenderMap();}){text="Toggle player tracking",tooltip="Switch local map focus between player and camera"};
             follow.style.fontSize=10;container.Add(follow);
+            var expand=new Button(ToggleExpanded){text="Expand / Close map (M)"};expand.style.fontSize=10;container.Add(expand);
             image=new Image{image=output,scaleMode=ScaleMode.StretchToFill,pickingMode=PickingMode.Position};
             image.style.height=218;image.style.width=Length.Percent(100);
-            image.tooltip="Left click: strategy camera. Right click: teleport selected Player.";
+            image.tooltip="Right click: instant Player travel. Left click: camera (RTS) or travel (Player view).";
             image.RegisterCallback<PointerDownEvent>(OnMapClick);container.Add(image);
             var legend=new Label("◆ Player    ■ Home    • Units"){pickingMode=PickingMode.Ignore};
             legend.style.fontSize=10;legend.style.color=new Color(.94f,.86f,.64f);
@@ -116,19 +119,35 @@ namespace Ceylon.Gameplay.FreeKingdom
         }
         private void OnMapClick(PointerDownEvent e)
         {
-            if(GameManager.Instance==null||GameManager.Instance.CurrentState!=GameState.Playing||cameraController==null||player==null||player.BlocksStrategyInput)return;
+            if(GameManager.Instance==null||GameManager.Instance.CurrentState!=GameState.Playing||cameraController==null||player==null||!player.CanMapTravel)return;
             Rect r=image.contentRect;if(r.width<1||r.height<1)return;
             Vector2 pos=e.localPosition;
             float u=Mathf.Clamp01((pos.x-r.x)/r.width),v=1-Mathf.Clamp01((pos.y-r.y)/r.height);
             Vector3 p=center+new Vector3((u-.5f)*span,0,(v-.5f)*span);
             p.y=origin.y+terrain.SampleHeight(p);
-            if(e.button==0){cameraController.FocusOn(p);refresh=0;}
-            else if(e.button==1&&selected!=null&&selected()){teleport?.Invoke(p);refresh=0;}
+            if(e.button==1||(e.button==0&&player.IsExploring)){teleport?.Invoke(p);refresh=0;}
+            else if(e.button==0){cameraController.FocusOn(p);refresh=0;}
             e.StopPropagation();
+        }
+        private void ToggleExpanded()
+        {
+            expanded=!expanded;
+            mapPanel.style.width=expanded?520:230;
+            image.style.height=expanded?460:218;
+            if(expanded)local=false;
+            refresh=0;RenderMap();
         }
         private void Update()
         {
             if(output==null)return;
+            if(player!=null&&player.CanMapTravel)
+            {
+#if ENABLE_INPUT_SYSTEM
+                if(UnityEngine.InputSystem.Keyboard.current!=null&&UnityEngine.InputSystem.Keyboard.current.mKey.wasPressedThisFrame)ToggleExpanded();
+#elif ENABLE_LEGACY_INPUT_MANAGER
+                if(Input.GetKeyDown(KeyCode.M))ToggleExpanded();
+#endif
+            }
             refresh-=Time.unscaledDeltaTime;if(refresh>0)return;refresh=.23f;RenderMap();
         }
         private void OnDestroy(){if(output!=null)Destroy(output);}

@@ -12,8 +12,9 @@ namespace Ceylon.Gameplay.FreeKingdom
     {
         private sealed class Actor
         {
-            internal Kind Kind; internal Vector3 Pos,Target; internal float Yaw,Scale,Phase,Timer,Speed; internal bool Moving;
+            internal Kind Kind; internal Vector3 Pos,Target; internal float Yaw,Scale,Phase,Timer,Speed; internal float CurrentSpeed; internal bool Moving, IsCalf; internal Actor Companion; internal GameObject Visual;
         }
+        private GameObject elephantModel, calfModel; private Material tuskerMaterial, calfMaterial;
         private Terrain terrain; private FreeKingdomWaterSystem water; private Camera view;
         private FreeKingdomRTSCamera rts; private FreeKingdomPlayerView player; private FreeKingdomGroundPaths paths;
         private Vector3 home,anchor; private float refresh; private Material material; private Mesh fan;
@@ -28,6 +29,8 @@ namespace Ceylon.Gameplay.FreeKingdom
         internal void Initialize(Terrain ground,FreeKingdomWaterSystem wet,Camera camera,FreeKingdomRTSCamera controller,
             FreeKingdomPlayerView avatar,FreeKingdomGroundPaths navigation,Vector3 settlement)
         {
+            elephantModel=Resources.Load<GameObject>("FreeKingdom/Wildlife/Adult_Male_Tusker");
+            calfModel=Resources.Load<GameObject>("FreeKingdom/Wildlife/Elephant_Calf");
             terrain=ground;water=wet;view=camera;rts=controller;player=avatar;paths=navigation;home=settlement;
             Shader shader=Resources.Load<Shader>("FreeKingdom/Wildlife/Fauna");
             if(!SystemInfo.supportsInstancing||shader==null||!shader.isSupported){enabled=false;return;}
@@ -48,7 +51,7 @@ namespace Ceylon.Gameplay.FreeKingdom
         private void Populate(Vector3 focus)
         {
             anchor=focus;
-            land.RemoveAll(a=>(a.Pos-focus).sqrMagnitude>210*210);
+            land.RemoveAll(a=>{if((a.Pos-focus).sqrMagnitude<=210*210)return false; if(a.Visual!=null)Destroy(a.Visual); return true;});
             birds.RemoveAll(a=>(a.Pos-focus).sqrMagnitude>210*210);
             fish.RemoveAll(a=>(a.Pos-focus).sqrMagnitude>110*110);
             bed.RemoveAll(a=>(a.Pos-focus).sqrMagnitude>110*110);
@@ -57,12 +60,23 @@ namespace Ceylon.Gameplay.FreeKingdom
             for(int i=0;i<80&&land.Count<landLimit;i++)
             {
                 var k=(Kind)(i%5);bool croc=k==Kind.Crocodile;
+                if(k==Kind.Elephant&&elephantModel!=null&&land.Exists(a=>a.Kind==Kind.Elephant&&!a.IsCalf))continue;
                 Vector3 p=croc&&nearby?wet+Offset(5,23):focus+Offset(22,120);
                 float level=0,depth=0;bool floating=croc&&nearby&&water.TrySample(p,out level,out depth,out _)&&depth>.42f;
                 if(croc&&!nearby)continue;
                 if((p-home).sqrMagnitude<42*42||(!floating&&!Dry(p)))continue;
                 if(floating){water.TrySample(p,out level,out _,out _);p.y=level-.25f;}else p.y=Ground(p);
                 land.Add(Make(k,p,k==Kind.Elephant?R(.72f,1.05f):R(.8f,1.2f),k==Kind.Elephant?.85f:k==Kind.Crocodile?.75f:1.55f));
+            }
+            if(calfModel!=null&&!land.Exists(a=>a.IsCalf))
+            {
+                var adult=land.Find(a=>a.Kind==Kind.Elephant&&!a.IsCalf);
+                if(adult!=null)for(int i=0;i<24;i++)
+                {
+                    Vector3 p=adult.Pos+Offset(3,6);if(!Dry(p))continue;
+                    p.y=Ground(p);var calf=Make(Kind.Elephant,p,1f,1.25f);
+                    calf.IsCalf=true;calf.Companion=adult;land.Add(calf);break;
+                }
             }
             for(int i=0;i<40&&birds.Count<birdLimit;i++)
             {
@@ -99,7 +113,22 @@ namespace Ceylon.Gameplay.FreeKingdom
                     if(a.Kind==Kind.Deer&&player!=null&&(a.Pos-player.PlayerPosition).sqrMagnitude<17*17)
                     {a.Target=a.Pos+(a.Pos-player.PlayerPosition).normalized*17;a.Moving=true;}
                 }
+                if(a.IsCalf&&a.Companion!=null&&land.Contains(a.Companion))
+                {
+                    Vector3 behind=a.Companion.Pos-Quaternion.Euler(0,a.Companion.Yaw,0)*Vector3.forward*3.5f;
+                    a.Target=behind;a.Moving=Vector3.Distance(a.Pos,behind)>1.2f;
+                }
                 Vector3 d=a.Target-a.Pos;d.y=0;
+                if(a.Kind==Kind.Elephant)
+                {
+                    if(d.sqrMagnitude<.5f)a.Moving=false;
+                    if(a.Moving)a.Yaw=Mathf.MoveTowardsAngle(a.Yaw,Mathf.Atan2(d.x,d.z)*Mathf.Rad2Deg,32f*dt);
+                    a.CurrentSpeed=Mathf.MoveTowards(a.CurrentSpeed,a.Moving?a.Speed:0f,dt*.65f);
+                    if(a.CurrentSpeed<.001f)continue;
+                    Vector3 next=a.Pos+Quaternion.Euler(0,a.Yaw,0)*Vector3.forward*a.CurrentSpeed*dt;
+                    if(!Dry(next)){a.CurrentSpeed=0;a.Timer=0;continue;}
+                    next.y=Ground(next);a.Pos=next;a.Phase+=dt*a.CurrentSpeed*3f;continue;
+                }
                 if(!a.Moving||d.sqrMagnitude<.3f){a.Moving=false;continue;}
                 a.Yaw=Mathf.MoveTowardsAngle(a.Yaw,Mathf.Atan2(d.x,d.z)*Mathf.Rad2Deg,110*dt);
                 Vector3 p=a.Pos+Quaternion.Euler(0,a.Yaw,0)*Vector3.forward*a.Speed*dt;
@@ -131,6 +160,15 @@ namespace Ceylon.Gameplay.FreeKingdom
             {
                 Vector3 p=a.Pos;if(a.Kind==Kind.Monkey&&a.Moving)p.y+=Mathf.Abs(Mathf.Sin(a.Phase))*.13f;
                 var m=Matrix4x4.TRS(p,Quaternion.Euler(0,a.Yaw,0),Vector3.one*a.Scale);
+                if(a.Kind==Kind.Elephant&&(a.IsCalf?calfModel:elephantModel)!=null)
+                {
+                    if(a.Visual==null) a.Visual=CreateElephant(a.IsCalf);
+                    if(a.Visual!=null)
+                    {
+                        a.Visual.transform.SetPositionAndRotation(p,Quaternion.Euler(0,a.Yaw,0));
+                        continue;
+                    }
+                }
                 bodies[(int)a.Kind].Add(m);
                 float x=.21f,y=.92f,z=.53f;
                 switch(a.Kind){case Kind.Elephant:x=.47f;y=1.5f;z=.78f;break;case Kind.Monkey:x=.16f;y=.48f;z=.18f;break;case Kind.Peacock:x=.12f;y=.49f;z=0;break;case Kind.Crocodile:x=.29f;y=.20f;z=.45f;break;}
@@ -163,9 +201,37 @@ namespace Ceylon.Gameplay.FreeKingdom
             for(int i=0;i<limb.Length;i++)if(limbs[i].Count>0)Graphics.RenderMeshInstanced(rp,limb[i],0,limbs[i],limbs[i].Count,0);
             if(fans.Count>0)Graphics.RenderMeshInstanced(rp,fan,0,fans,fans.Count,0);
         }
+        private GameObject CreateElephant(bool calf)
+        {
+            var root=new GameObject(calf?"Sri Lankan Elephant Calf":"Sri Lankan Tusker");
+            root.transform.SetParent(transform,false);
+            var model=Instantiate(calf?calfModel:elephantModel,root.transform,false);
+            var renderers=model.GetComponentsInChildren<Renderer>();
+            if(renderers.Length==0){Destroy(root);return null;}
+            Material chosen=calf?calfMaterial:tuskerMaterial;
+            string maps=calf?"CalfMaps":"TuskerMaps";
+            if(chosen==null)
+            {
+                var shader=Shader.Find("Universal Render Pipeline/Lit");
+                var tex=Resources.Load<Texture2D>("FreeKingdom/Wildlife/"+maps+"/BaseColor");
+                if(shader!=null&&tex!=null){chosen=new Material(shader);chosen.SetTexture("_BaseMap",tex);chosen.SetFloat("_Smoothness",.18f);chosen.SetFloat("_Metallic",0f);var normal=Resources.Load<Texture2D>("FreeKingdom/Wildlife/"+maps+"/Normal");if(normal!=null){chosen.SetTexture("_BumpMap",normal);chosen.EnableKeyword("_NORMALMAP");}}
+            }
+            if(calf)calfMaterial=chosen;else tuskerMaterial=chosen;
+            if(chosen!=null)foreach(var renderer in renderers){var mats=renderer.sharedMaterials;for(int i=0;i<mats.Length;i++)mats[i]=chosen;renderer.sharedMaterials=mats;}
+            Bounds bounds=renderers[0].bounds;
+            foreach(var renderer in renderers){bounds.Encapsulate(renderer.bounds);renderer.shadowCastingMode=ShadowCastingMode.On;renderer.receiveShadows=true;}
+            if(bounds.size.y<0.001f){Destroy(root);return null;}
+            float scale=(calf?1.1f:3.1f)/bounds.size.y;
+            Vector3 center=root.transform.InverseTransformPoint(bounds.center);
+            Vector3 bottom=root.transform.InverseTransformPoint(new Vector3(bounds.center.x,bounds.min.y,bounds.center.z));
+            model.transform.localScale*=scale;
+            model.transform.localPosition=(model.transform.localPosition-new Vector3(center.x,bottom.y,center.z))*scale;
+            return root;
+        }
         private void OnDestroy()
         {
-            if(material!=null)Destroy(material);if(fan!=null)Destroy(fan);
+            foreach(var a in land)if(a.Visual!=null)Destroy(a.Visual);
+            if(calfMaterial!=null)Destroy(calfMaterial);if(tuskerMaterial!=null)Destroy(tuskerMaterial);if(material!=null)Destroy(material);if(fan!=null)Destroy(fan);
             foreach(var m in body)if(m!=null)Destroy(m);foreach(var m in limb)if(m!=null)Destroy(m);
         }
     }

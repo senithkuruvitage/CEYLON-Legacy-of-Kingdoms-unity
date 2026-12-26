@@ -30,6 +30,7 @@ namespace Ceylon.Gameplay.FreeKingdom
         private Vector3 lastFocus,lastPlayer;
         private AudioSource rainSound,riverSound,thunderSound,birdSound,footSound;
         private AudioClip thunder,bird,step,splash;
+        private AudioSource windSound,nightSound;
         private readonly List<AudioClip> clips=new List<AudioClip>();
         private readonly System.Random random=new System.Random(63841);
         internal float Coverage {get;private set;}
@@ -129,7 +130,9 @@ namespace Ceylon.Gameplay.FreeKingdom
                     sample=Mathf.Sin(phase)*Mathf.Pow(Mathf.Max(0,Mathf.Sin(t*25)),2)*.22f;
                 }
                 else if(kind==4)sample=(low*.73f+f*.18f)*Mathf.Exp(-t*18);
-                else sample=(f*.25f+low*.7f)*Mathf.Exp(-t*10);
+                else if(kind==5)sample=(f*.25f+low*.7f)*Mathf.Exp(-t*10);
+                else if(kind==6)sample=(slow*1.8f+low*.32f)*(.65f+.35f*Mathf.Sin(t*1.7f));
+                else sample=Mathf.Sin(t*2*Mathf.PI*3100f)*Mathf.Pow(Mathf.Max(0,Mathf.Sin(t*17f)),8)*(.12f+.08f*Mathf.Sin(t*2.1f));
                 a[i]=Mathf.Clamp(sample*env*.67f,-.92f,.92f);
             }
             AudioClip clip=AudioClip.Create(name,n,1,rate,false);clip.SetData(a,0);clips.Add(clip);return clip;
@@ -140,6 +143,8 @@ namespace Ceylon.Gameplay.FreeKingdom
             riverSound=Source("Water and current ambience",true,true);riverSound.clip=Clip("Flowing water noise loop",5,1);riverSound.Play();
             thunderSound=Source("Distant thunder",false,false);thunder=Clip("Thunder rumble",3.7f,2);
             birdSound=Source("Forest birds",false,true);bird=Clip("Synthesized forest call",.75f,3);
+            windSound=Source("Forest wind",true,false);windSound.clip=Clip("Wind ambience",8,6);windSound.Play();
+            nightSound=Source("Night insects",true,false);nightSound.clip=Clip("Night insects ambience",7,7);nightSound.Play();
             footSound=Source("Foot and swimming splashes",false,false);step=Clip("Ground footstep",.26f,4);splash=Clip("Swimming splash",.43f,5);
         }
         private void Update()
@@ -148,6 +153,11 @@ namespace Ceylon.Gameplay.FreeKingdom
             {
                 if(rain!=null&&rain.isPlaying)rain.Pause();
                 if(rainSound!=null){rainSound.volume=0;riverSound.volume=0;}
+                if(windSound!=null)windSound.volume=0;
+                if(nightSound!=null)nightSound.volume=0;
+                if(birdSound!=null)birdSound.Stop();
+                if(thunderSound!=null)thunderSound.Stop();
+                if(footSound!=null)footSound.Stop();
                 return;
             }
             if(rain!=null&&rain.isPaused)rain.Play();
@@ -192,6 +202,10 @@ namespace Ceylon.Gameplay.FreeKingdom
                 velocity.z=new ParticleSystem.MinMaxCurve(.7f+Coverage*1.4f);
             }
             rainSound.volume=(below?.05f:.38f)*RainStrength*Ambience();
+            float daylight=Mathf.Clamp01(Shader.GetGlobalFloat("_CeylonDaylight"));
+            float audioBlend=1-Mathf.Exp(-dt*2f);
+            if(windSound!=null)windSound.volume=Mathf.Lerp(windSound.volume,Ambience()*(below?.015f:.08f+.18f*Coverage),audioBlend);
+            if(nightSound!=null)nightSound.volume=Mathf.Lerp(nightSound.volume,below?0:Ambience()*.22f*(1-daylight)*(1-RainStrength),audioBlend);
             refresh-=dt;
             if(refresh<=0)
             {

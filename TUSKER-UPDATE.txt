@@ -1,0 +1,1 @@
+Close Unity, extract over project, reopen. Smooth root movement and explicit URP material. No skeleton or gait animation in source FBX. Runtime not tested. Roughness and metallic maps supplied but not used by runtime material.

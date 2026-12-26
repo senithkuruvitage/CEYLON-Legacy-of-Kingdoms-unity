@@ -56,6 +56,12 @@ namespace Ceylon.Gameplay.FreeKingdom
         private void Update()
         {
             if(military==null||GameManager.Instance==null||GameManager.Instance.CurrentState!=GameState.Playing||defeat)return;
+            if(military.PeacefulAge)
+            {
+                if(dispatch!=null){StopCoroutine(dispatch);dispatch=null;}
+                hud.SetWarStatus("Settlement Age • Peaceful exploration • No enemy raids");
+                return;
+            }
             float dt=Time.deltaTime;
             if(capital==null||!capital.Alive)
             {
@@ -122,6 +128,7 @@ namespace Ceylon.Gameplay.FreeKingdom
         }
         public void RequestAid()
         {
+            if(military==null||military.PeacefulAge){hud?.SetStatus("Military aid unlocks in Village Age");return;}
             if(defeat||victory||GameManager.Instance==null||GameManager.Instance.CurrentState!=GameState.Playing)return;
             if(aidClock>0){hud.SetStatus("Allied aid available in "+Mathf.CeilToInt(aidClock)+"s");return;}
             FreeKingdomLocalRealm ally=null;
