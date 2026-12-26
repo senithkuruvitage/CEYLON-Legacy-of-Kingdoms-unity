@@ -28,7 +28,9 @@ namespace Ceylon.Gameplay.FreeKingdom
         
         private Vector3 last;
         private float clock;
-        private bool working,carrying,walking,playerAvatar;
+        private bool working,carrying,walking,playerAvatar,swimming;
+        private float swimStrength,swimPhase;
+        private float strideVariation=1f, idleVariation=1f;
         private FreeKingdomRiceStage riceStage;
         private Color skin,cloth,team,wood=new Color(.33f,.20f,.11f),iron=new Color(.40f,.43f,.43f);
         private static readonly Color Hair=new Color(.07f,.055f,.045f);
@@ -56,6 +58,8 @@ namespace Ceylon.Gameplay.FreeKingdom
             bool farmer=role==FreeKingdomProfession.Farmer;
             bool monk=role==FreeKingdomProfession.BuddhistMonk;
             bool lumber=role==FreeKingdomProfession.Woodcutter;
+            strideVariation=Mathf.Lerp(.94f,1.06f,(id%11)/10f);
+            idleVariation=Mathf.Lerp(.85f,1.15f,(id%7)/6f);
             Color hair=farmer?new Color(.48f,.46f,.42f):Hair;
             Color pale=new Color(.80f,.755f,.65f),robe=new Color(.56f,.285f,.105f);
             if(farmer){skin=new Color(.54f,.32f,.205f);cloth=pale;team=pale*.87f;}
@@ -94,7 +98,8 @@ namespace Ceylon.Gameplay.FreeKingdom
             if(monk)b.Robe(spine,Id(spine),robe);
             if(female)b.Ring(spine,Id(spine),new Vector3(0,.015f,0),.06f,.151f,.10f,.158f,.103f,team,24);
             b.Oval(P(head),Id(head),new Vector3(0,-.027f,0),new Vector3(.064f,.09f,.058f),skin,12,8);
-            b.Oval(P(head),Id(head),new Vector3(0,.117f,0),new Vector3(.105f,.139f,.096f),skin,28,20);
+            float faceWidth=Mathf.Lerp(.098f,.112f,(id%7)/6f);
+            b.Oval(P(head),Id(head),new Vector3(0,.117f,0),new Vector3(faceWidth,.139f,.096f),skin,28,20);
             b.Oval(P(head),Id(head),new Vector3(0,.071f,.036f),new Vector3(.078f,.075f,.069f),skin,22,15);
             b.Oval(P(head),Id(head),new Vector3(0,.105f,.10f),new Vector3(.017f,.037f,.031f),skin,16,12);
             b.Oval(head,Id(head),new Vector3(0,.085f,.122f),new Vector3(.019f,.013f,.018f),skin,16,10);
@@ -218,7 +223,7 @@ namespace Ceylon.Gameplay.FreeKingdom
             renderer.updateWhenOffscreen=playerAvatar;
             renderer.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.On;
             old.enabled=false;
-            if(!playerAvatar)BuildEquipment();
+            if(!playerAvatar&&identity!=null)BuildEquipment();
             last=transform.position;lastPose=new Quaternion[bones.Count];
             avatarController=playerAvatar?GetComponent<CharacterController>():null;
             var foundation=GetComponentInParent<FreeKingdomWorldFoundation>();
@@ -306,10 +311,36 @@ namespace Ceylon.Gameplay.FreeKingdom
         }
         private static float Smooth(float t)=>Mathf.SmoothStep(0,1,Mathf.Clamp01(t));
 
+        internal void SetSwimming(bool value,float strength){swimming=value;swimStrength=strength;}
+        private void SwimPose(float dt)
+        {
+            swimPhase+=dt*Mathf.Lerp(2.4f,5.7f,swimStrength);
+            float k=1-Mathf.Exp(-12*dt),s=Mathf.Sin(swimPhase);
+            visual.localRotation=Quaternion.Slerp(visual.localRotation,Quaternion.Euler(79,0,0),k);
+            visual.localPosition=Vector3.Lerp(visual.localPosition,new Vector3(0,.48f,-.83f),k);
+            pelvis.localPosition=new Vector3(0,.91f,0);pelvis.localRotation=Quaternion.identity;
+            spine.localRotation=Quaternion.Euler(0,0,s*9*swimStrength);
+            head.localRotation=Quaternion.Euler(-18,0,0);
+            leftArm.localRotation=Quaternion.Euler(-90+s*64,0,22);
+            rightArm.localRotation=Quaternion.Euler(-90-s*64,0,-22);
+            leftFore.localRotation=Quaternion.Euler(-32-Mathf.Max(0,s)*38,0,0);
+            rightFore.localRotation=Quaternion.Euler(-32-Mathf.Max(0,-s)*38,0,0);
+            leftLeg.localRotation=Quaternion.Euler(s*16,0,0);rightLeg.localRotation=Quaternion.Euler(-s*16,0,0);
+            leftShin.localRotation=Quaternion.Euler(Mathf.Max(0,s)*24,0,0);rightShin.localRotation=Quaternion.Euler(Mathf.Max(0,-s)*24,0,0);
+            leftFoot.localRotation=rightFoot.localRotation=Quaternion.Euler(-18,0,0);
+            clothHem.localRotation=Quaternion.Euler(s*9,0,0);footPlacement.Reset();
+        }
         private void LateUpdate()
         {
             if(visual==null||GameManager.Instance==null||GameManager.Instance.CurrentState!=GameState.Playing)return;
             float dt=Time.deltaTime;if(dt<=0)return;
+            if(playerAvatar&&swimming){last=transform.position;SwimPose(dt);return;}
+            if(playerAvatar)
+            {
+                float upright=1-Mathf.Exp(-15*dt);
+                visual.localRotation=Quaternion.Slerp(visual.localRotation,Quaternion.identity,upright);
+                visual.localPosition=Vector3.Lerp(visual.localPosition,Vector3.zero,upright);
+            }
             Vector3 delta=transform.position-last;delta.y=0;last=transform.position;
             float speed=delta.magnitude/dt;
             if(delta.sqrMagnitude>4){footPlacement.Reset();speed=0;}
@@ -329,7 +360,7 @@ namespace Ceylon.Gameplay.FreeKingdom
             bool farmer=!playerAvatar&&identity.Profession==FreeKingdomProfession.Farmer;
             float run=Mathf.InverseLerp(2.6f,5.8f,speed);
             // Distance-driven gait; no rapid cycling while waiting at a tree or building.
-            float stride=monk?.93f:Mathf.Lerp(1.16f,1.70f,run);
+            float stride=(monk?.93f:Mathf.Lerp(1.16f,1.70f,run))*strideVariation;
             if(walking)walkCycle=Mathf.Repeat(walkCycle+Mathf.Min(delta.magnitude/stride,dt*2.7f),1);
             idleTime+=dt;
             lodTime+=dt;
@@ -365,19 +396,21 @@ namespace Ceylon.Gameplay.FreeKingdom
             actionTime+=poseDt;
             float cycle=walkCycle*2*Mathf.PI,wave=Mathf.Sin(cycle),opp=-wave;
             float swing=(monk?14f:Mathf.Lerp(31f,42f,run))*gait;
-            float breathe=Mathf.Sin(idleTime*2.0f);
+            float breathe=Mathf.Sin(idleTime*2.0f*idleVariation);
             float height=.905f-.025f*gait-.012f*run;
             pelvis.localPosition=new Vector3(0,height+Mathf.Abs(wave)*.012f*gait+breathe*.004f,0);
             pelvis.localRotation=Quaternion.Euler(0,wave*3*gait,-wave*2*gait);
             spine.localRotation=Quaternion.Euler(gait*Mathf.Lerp(4,12,run),-wave*5*gait,wave*2*gait+breathe*.7f);
-            head.localRotation=Quaternion.Euler(-gait*3,breathe*(1-gait)*5,0);
+            float idleLook=Mathf.Sin(idleTime*.61f)*8f*(1-gait);
+            head.localRotation=Quaternion.Euler(-gait*3+breathe*(1-gait)*1.5f,idleLook,0);
             leftLeg.localRotation=Quaternion.Euler(wave*swing*localMove.z,0,wave*swing*.55f*localMove.x);
             rightLeg.localRotation=Quaternion.Euler(opp*swing*localMove.z,0,opp*swing*.55f*localMove.x);
             leftShin.localRotation=Quaternion.Euler(Mathf.Max(0,-wave)*swing,0,0);
             rightShin.localRotation=Quaternion.Euler(Mathf.Max(0,wave)*swing,0,0);
             leftFoot.localRotation=rightFoot.localRotation=Quaternion.identity;
-            leftArm.localRotation=Quaternion.Euler(-wave*swing*.75f,breathe,9);
-            rightArm.localRotation=Quaternion.Euler(wave*swing*.75f,-breathe,-9);
+            float armSwing=Mathf.Lerp(.75f,.92f,run);
+            leftArm.localRotation=Quaternion.Euler(-wave*swing*armSwing,breathe,9);
+            rightArm.localRotation=Quaternion.Euler(wave*swing*armSwing,-breathe,-9);
             leftFore.localRotation=rightFore.localRotation=Quaternion.Euler(-13f-run*45f,0,0);
             clothHem.localRotation=Quaternion.Euler(-wave*gait*(monk?5f:9f),wave*3*gait,wave*3*gait);
             float pose=Mathf.Repeat(actionTime,1f),pulse=Mathf.Sin(actionTime*5f);

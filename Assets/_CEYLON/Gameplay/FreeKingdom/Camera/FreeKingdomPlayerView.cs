@@ -15,7 +15,17 @@ namespace Ceylon.Gameplay.FreeKingdom
         private FreeKingdomGameplayHud hud;
         private Transform avatar,label;
         private CharacterController body;
-        private float verticalSpeed;
+        private float verticalSpeed,diveDepth;
+        private bool swimming,underwater,selectedPlayer;
+        private FreeKingdomWaterSystem water;
+        private FreeKingdomDayCycle dayCycle;
+        private Terrain worldTerrain;
+        private LineRenderer selection;
+        private Material selectionMaterial;
+        private const float StandingHeight=1.75f,SwimmingHeight=1.08f;
+        internal bool IsSwimming=>swimming;
+        internal bool IsUnderwater=>underwater;
+        internal float EyeHeight=>swimming?.96f:1.65f;
         private readonly System.Collections.Generic.List<Collider> ignoredPickers=new System.Collections.Generic.List<Collider>();
         private const float Gravity=19.6f, JumpHeight=.78f;
         private FreeKingdomVillagerVisual visual;
@@ -25,15 +35,19 @@ namespace Ceylon.Gameplay.FreeKingdom
         private Quaternion strategyRotation;
         private float strategyNear,strategyFov,yaw,pitch,transition;
         private int lastSwitchFrame=-1;
-        private bool returning,lookCaptured;
+        private bool returning,lookCaptured,thirdPerson;
+        private float cameraDistance=4.2f;
         public bool IsExploring {get;private set;}
         internal bool BlocksStrategyInput=>IsExploring||returning||lastSwitchFrame==Time.frameCount;
         internal bool HasAvatar=>avatar!=null;
+        internal bool CanMapTravel=>Playing&&!returning&&(!IsExploring||!lookCaptured)&&lastSwitchFrame!=Time.frameCount;
         public Vector3 PlayerPosition=>avatar!=null?avatar.position:transform.position;
         internal void Initialize(FreeKingdomInitialSettlement home,FreeKingdomGroundPaths nav,FreeKingdomSetup setup,
             FreeKingdomGameplayHud panel,System.Action prepare)
         {
             view=GetComponent<Camera>();rts=GetComponent<FreeKingdomRTSCamera>();paths=nav;hud=panel;beforeEnter=prepare;
+            var world=home.GetComponent<FreeKingdomWorldFoundation>();
+            if(world!=null){water=world.WaterSystem;worldTerrain=world.WorldTerrain;dayCycle=world.GetComponent<FreeKingdomDayCycle>();}
             FreeKingdomSlot owner=null;foreach(var slot in setup.kingdoms)if(slot.human){owner=slot;break;}
             if(owner==null||rts==null)return;
             Vector3 spawn=home.Site;bool found=false;
@@ -70,7 +84,66 @@ namespace Ceylon.Gameplay.FreeKingdom
             var tag=new GameObject("Player name");label=tag.transform;label.SetParent(avatar,false);label.localPosition=Vector3.up*2.05f;
             var text=tag.AddComponent<TextMesh>();text.text="Player";text.anchor=TextAnchor.MiddleCenter;text.alignment=TextAlignment.Center;
             text.fontSize=64;text.characterSize=.045f;text.color=new Color(1f,.84f,.45f);
+            var ringShader=Resources.Load<Shader>("FreeKingdom/Settlement/SelectionRing");
+            if(ringShader!=null)
+            {
+                selectionMaterial=new Material(ringShader);
+                var ring=new GameObject("Player selection ring");ring.transform.SetParent(avatar,false);
+                selection=ring.AddComponent<LineRenderer>();selection.sharedMaterial=selectionMaterial;
+                selection.useWorldSpace=false;selection.loop=true;selection.positionCount=40;
+                selection.startWidth=selection.endWidth=.085f;selection.startColor=selection.endColor=new Color(.97f,.83f,.29f);
+                for(int i=0;i<40;i++){float a=i*Mathf.PI*2/40;selection.SetPosition(i,new Vector3(Mathf.Cos(a)*.68f,.055f,Mathf.Sin(a)*.68f));}
+                selection.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;selection.enabled=false;
+            }
             rts.SetPlayerView(this);hud.AddViewToggle(Toggle);
+        }
+        internal bool Pick(Ray ray,Vector2 pointer,float limit)
+        {
+            if(avatar==null||IsExploring||body==null)return false;
+            if(body.Raycast(ray,out _,limit))return true;
+            Vector3 screen=view.WorldToScreenPoint(avatar.position+Vector3.up*(swimming?.7f:.9f));
+            return screen.z>0&&Vector3.Distance(view.transform.position,avatar.position)<limit+2f&&
+                (new Vector2(screen.x,screen.y)-pointer).sqrMagnitude<12f*12f;
+        }
+        internal void Select(bool value)
+        {
+            selectedPlayer=value;
+            if(selection!=null)selection.enabled=value&&!IsExploring;
+        }
+        internal bool TryTeleport(Vector3 point)
+        {
+            if(avatar==null||body==null||!CanMapTravel||!paths.InsideWorld(point))return false;
+            float surface=0,depth=0;bool wet=water!=null&&water.TrySample(point,out surface,out depth,out _);
+            if(!wet&&!paths.Walkable(point))return false;
+            if(worldTerrain!=null)
+            {
+                Vector3 local=point-worldTerrain.transform.position,size=worldTerrain.terrainData.size;
+                if(worldTerrain.terrainData.GetSteepness(local.x/size.x,local.z/size.z)>48&&!wet)return false;
+            }
+            bool swim=wet&&depth>.92f;
+            float floor=paths.Ground(point).y;
+            Vector3 dest=new Vector3(point.x,swim?Mathf.Max(floor+.08f,surface-.62f):floor+.08f,point.z);
+            float h=swim?SwimmingHeight:StandingHeight;
+            var overlaps=Physics.OverlapCapsule(dest+Vector3.up*.29f,dest+Vector3.up*(h-.29f),.25f,~0,QueryTriggerInteraction.Ignore);
+            foreach(var c in overlaps)
+            {
+                if(c==null||c==body||c is TerrainCollider||ignoredPickers.Contains(c)||c.transform.IsChildOf(avatar))continue;
+                return false;
+            }
+            body.enabled=false;avatar.position=dest;body.enabled=true;
+            foreach(var pick in ignoredPickers)if(pick!=null)Physics.IgnoreCollision(body,pick,true);
+            diveDepth=0;verticalSpeed=0;SetSwimming(swim);
+            visual?.SetSwimming(swim,0);
+            Physics.SyncTransforms();return true;
+        }
+        private void SetSwimming(bool value)
+        {
+            if(swimming==value)return;
+            swimming=value;
+            body.stepOffset=0;
+            body.height=value?SwimmingHeight:StandingHeight;
+            body.center=Vector3.up*(body.height*.5f);
+            if(!value){diveDepth=0;verticalSpeed=0;}
         }
         internal void IgnorePicker(Collider pick)
         {
@@ -89,19 +162,21 @@ namespace Ceylon.Gameplay.FreeKingdom
             {
                 IsExploring=false;returning=true;transition=.22f;Capture(false);
                 visual.SetAvatarVisible(true);label.gameObject.SetActive(true);hud.SetExploring(false);
+                if(selection!=null)selection.enabled=selectedPlayer;
                 return;
             }
             beforeEnter?.Invoke();strategyPosition=transform.position;strategyRotation=transform.rotation;
             strategyNear=view.nearClipPlane;strategyFov=view.fieldOfView;rts.enabled=false;
             yaw=avatar.eulerAngles.y;pitch=0;IsExploring=true;transition=.22f;
-            visual.SetAvatarVisible(false);label.gameObject.SetActive(false);
+            visual.SetAvatarVisible(thirdPerson);label.gameObject.SetActive(false);
+            if(selection!=null)selection.enabled=false;
             view.nearClipPlane=.055f;view.fieldOfView=72;hud.SetExploring(true);Capture(true);
         }
         private void Update()
         {
             if(avatar==null)return;
             if(!Playing){if(lookCaptured)Capture(false);return;}
-            float x=0,z=0;bool run=false,toggle=false,escape=false,click=false,jump=false;
+            float x=0,z=0;bool run=false,toggle=false,escape=false,click=false,jump=false,ascend=false,dive=false,cameraToggle=false;
             Vector2 mouseDelta=Vector2.zero,pointer=Vector2.zero;
 #if ENABLE_INPUT_SYSTEM
             var k=Keyboard.current;var m=Mouse.current;
@@ -112,6 +187,8 @@ namespace Ceylon.Gameplay.FreeKingdom
                     -(k.sKey.isPressed||k.pageDownKey.isPressed||k.downArrowKey.isPressed?1:0);
                 run=k.leftShiftKey.isPressed||k.rightShiftKey.isPressed;
                 toggle=k.vKey.wasPressedThisFrame;escape=k.escapeKey.wasPressedThisFrame;jump=k.spaceKey.wasPressedThisFrame;
+                cameraToggle=k.cKey.wasPressedThisFrame;
+                ascend=k.spaceKey.isPressed;dive=k.leftCtrlKey.isPressed||k.rightCtrlKey.isPressed;
             }
             if(m!=null){mouseDelta=m.delta.ReadValue()*.13f;pointer=m.position.ReadValue();click=m.leftButton.wasPressedThisFrame;}
 #elif ENABLE_LEGACY_INPUT_MANAGER
@@ -119,10 +196,12 @@ namespace Ceylon.Gameplay.FreeKingdom
             z=(Input.GetKey(KeyCode.W)||Input.GetKey(KeyCode.PageUp)||Input.GetKey(KeyCode.UpArrow)?1:0)
                 -(Input.GetKey(KeyCode.S)||Input.GetKey(KeyCode.PageDown)||Input.GetKey(KeyCode.DownArrow)?1:0);
             run=Input.GetKey(KeyCode.LeftShift)||Input.GetKey(KeyCode.RightShift);toggle=Input.GetKeyDown(KeyCode.V);
-            jump=Input.GetKeyDown(KeyCode.Space);escape=Input.GetKeyDown(KeyCode.Escape);click=Input.GetMouseButtonDown(0);pointer=Input.mousePosition;
+            cameraToggle=Input.GetKeyDown(KeyCode.C);
+            jump=Input.GetKeyDown(KeyCode.Space);ascend=Input.GetKey(KeyCode.Space);dive=Input.GetKey(KeyCode.LeftControl)||Input.GetKey(KeyCode.RightControl);escape=Input.GetKeyDown(KeyCode.Escape);click=Input.GetMouseButtonDown(0);pointer=Input.mousePosition;
             mouseDelta=new Vector2(Input.GetAxisRaw("Mouse X"),Input.GetAxisRaw("Mouse Y"))*2.4f;
 #endif
             if(toggle)Toggle();
+            if(cameraToggle&&IsExploring&&lookCaptured){thirdPerson=!thirdPerson;visual.SetAvatarVisible(thirdPerson);}
             bool moveAllowed=IsExploring&&transition<=0&&lookCaptured&&!toggle;
             if(IsExploring&&escape){Capture(!lookCaptured);moveAllowed=false;}
             if(IsExploring&&!lookCaptured&&click&&!hud.IsOverHud(pointer)){Capture(true);moveAllowed=false;}
@@ -135,16 +214,39 @@ namespace Ceylon.Gameplay.FreeKingdom
                 avatar.rotation=Quaternion.Euler(0,yaw,0);
                 movement=avatar.rotation*Vector3.ClampMagnitude(new Vector3(x,0,z),1f)*(run?5.6f:2.7f);
             }
+            float surface=0,depth=0;Vector3 current=Vector3.zero;
+            bool wet=water!=null&&water.TrySample(avatar.position,out surface,out depth,out current);
+            bool shouldSwim=wet&&depth>(swimming?.70f:.91f)&&avatar.position.y<surface+.12f;
+            SetSwimming(shouldSwim);
+            if(swimming)
+            {
+                if(moveAllowed)
+                {
+                    if(dive)diveDepth+=1.20f*dt;
+                    if(ascend)diveDepth-=1.45f*dt;
+                }
+                diveDepth=Mathf.Clamp(diveDepth,0,Mathf.Max(0,depth-.76f));
+                Vector3 travel=Vector3.ClampMagnitude(movement,run?3.2f:2.1f);
+                if(IsExploring)travel+=current;
+                Vector3 move=travel*dt;
+                if(!paths.InsideWorld(avatar.position+move))move=Vector3.zero;
+                float target=Mathf.Max(surface-.62f-diveDepth,paths.Ground(avatar.position).y+.04f);
+                verticalSpeed=Mathf.Lerp(verticalSpeed,Mathf.Clamp((target-avatar.position.y)*6f,-7f,3.2f),1-Mathf.Exp(-12*dt));
+                body.Move(move+Vector3.up*(verticalSpeed*dt));
+                visual?.SetSwimming(true,Mathf.Clamp01(travel.magnitude/3f));
+                return;
+            }
+            visual?.SetSwimming(false,0);
             bool grounded=body.isGrounded;
             if(grounded&&verticalSpeed<0)verticalSpeed=-2;
             if(grounded&&moveAllowed&&jump)verticalSpeed=Mathf.Sqrt(2*Gravity*JumpHeight);
             verticalSpeed=Mathf.Max(-18,verticalSpeed-Gravity*dt);
             Vector3 horizontal=movement*dt;
-            if(!paths.CanExplore(avatar.position+horizontal))
+            if(!paths.InsideWorld(avatar.position+horizontal))
             {
                 var alongX=new Vector3(horizontal.x,0,0);var alongZ=new Vector3(0,0,horizontal.z);
-                horizontal=paths.CanExplore(avatar.position+alongX)?alongX:
-                    paths.CanExplore(avatar.position+alongZ)?alongZ:Vector3.zero;
+                horizontal=paths.InsideWorld(avatar.position+alongX)?alongX:
+                    paths.InsideWorld(avatar.position+alongZ)?alongZ:Vector3.zero;
             }
             body.stepOffset=grounded&&verticalSpeed<=0?.38f:0;
             CollisionFlags flags=body.Move(horizontal+Vector3.up*(verticalSpeed*dt));
@@ -171,8 +273,21 @@ namespace Ceylon.Gameplay.FreeKingdom
             }
             else if(IsExploring)
             {
-                var eye=avatar.position+Vector3.up*1.65f;
+                var eye=avatar.position+Vector3.up*EyeHeight;
                 var rotation=Quaternion.Euler(pitch,yaw,0);
+                if(thirdPerson)
+                {
+                    Vector3 backward=-(rotation*Vector3.forward);
+                    float distance=4.2f;
+                    // Ignore the avatar and selection colliders when resolving camera obstructions.
+                    foreach(var hit in Physics.SphereCastAll(eye,.18f,backward,distance,~0,QueryTriggerInteraction.Ignore))
+                    {
+                        if(hit.collider==null||hit.collider==body||hit.collider.transform.IsChildOf(avatar)||ignoredPickers.Contains(hit.collider))continue;
+                        distance=Mathf.Min(distance,Mathf.Max(.12f,hit.distance-.12f));
+                    }
+                    cameraDistance=Mathf.Min(distance,Mathf.Lerp(cameraDistance,distance,1-Mathf.Exp(-Time.unscaledDeltaTime*10)));
+                    eye+=backward*cameraDistance;
+                }
                 if(transition>0)
                 {
                     transition-=Time.unscaledDeltaTime;
@@ -182,9 +297,31 @@ namespace Ceylon.Gameplay.FreeKingdom
                 else transform.SetPositionAndRotation(eye,rotation);
             }
             if(label.gameObject.activeSelf)label.rotation=transform.rotation;
+            float surface=0;
+            bool submerged=IsExploring&&water!=null&&water.TrySample(view.transform.position,out surface,out _,out _)&&view.transform.position.y<surface-(underwater?.025f:.085f);
+            if(underwater!=submerged)
+            {
+                underwater=submerged;
+                view.clearFlags=underwater?CameraClearFlags.SolidColor:CameraClearFlags.Skybox;
+                if(!underwater)dayCycle?.RefreshLighting();
+            }
+            Shader.SetGlobalFloat("_CeylonUnderwater",underwater?1:0);
+            if(underwater)
+            {
+                Color tint=Color.Lerp(new Color(.095f,.25f,.23f),new Color(.018f,.075f,.092f),Mathf.Clamp01((surface-view.transform.position.y)/4));
+                float light=Mathf.Lerp(.24f,1f,Shader.GetGlobalFloat("_CeylonDaylight"));
+                RenderSettings.fog=true;RenderSettings.fogMode=FogMode.ExponentialSquared;
+                RenderSettings.fogDensity=Mathf.Lerp(.055f,.145f,Mathf.Clamp01((surface-view.transform.position.y)/8f));RenderSettings.fogColor=tint*light;view.backgroundColor=tint*light;
+            }
+            if(IsExploring)hud.SetSwimHint(swimming,underwater);
         }
         private void OnApplicationFocus(bool focus){if(!focus&&lookCaptured)Capture(false);}
         private void OnDisable(){if(lookCaptured)Capture(false);}
-        private void OnDestroy(){if(material!=null)Destroy(material);}
+        private void OnDestroy()
+        {
+            Shader.SetGlobalFloat("_CeylonUnderwater",0);
+            if(material!=null)Destroy(material);
+            if(selectionMaterial!=null)Destroy(selectionMaterial);
+        }
     }
 }

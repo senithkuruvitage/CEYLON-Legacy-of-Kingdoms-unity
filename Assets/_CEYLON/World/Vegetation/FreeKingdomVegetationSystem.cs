@@ -182,13 +182,14 @@ namespace Ceylon.Gameplay.FreeKingdom
             bool distant=distanceSq>near*near||near==0;
             // Stable positions across both LODs; no tree disappears merely on crossing the near radius.
             float roll=Hash(gx,gz,53);
+            float grove=Mathf.PerlinNoise(lx*.018f+41f,lz*.018f+73f);
             byte land=Land(lx,lz);
             int type;
             if(land==10)
             {
-                if(roll>(landscape!=null?.72f:.42f))return;
+                if(roll>Mathf.Lerp(.35f,landscape!=null?.88f:.65f,grove))return;
                 float species=Hash(gx,gz,67);
-                type=species<.78f?0:species<.92f?1:2;
+                type=species<Mathf.Lerp(.58f,.88f,grove)?0:species<.94f?1:2;
             }
             else if(land==20||(land==30&&roll<.035f))
             {
@@ -203,8 +204,10 @@ namespace Ceylon.Gameplay.FreeKingdom
             if(water!=null&&water.IsWaterAt(pos))return;
             if(terrain.terrainData.GetSteepness(lx/size,lz/size)>32)return;
             pos.y=origin.y+terrain.terrainData.GetInterpolatedHeight(lx/size,lz/size);
-            float scale=.76f+Hash(gx,gz,79)*.62f;
-            instances[type+(distant?4:0)].Add(Matrix4x4.TRS(pos,Quaternion.Euler(0,Hash(gx,gz,97)*360,0),Vector3.one*scale));
+            float scale=.68f+Hash(gx,gz,79)*.85f;
+            float width=scale*Mathf.Lerp(.82f,1.18f,Hash(gx,gz,83));
+            float height=scale*Mathf.Lerp(.85f,1.20f,Hash(gx,gz,89));
+            instances[type+(distant?4:0)].Add(Matrix4x4.TRS(pos,Quaternion.Euler(0,Hash(gx,gz,97)*360,0),new Vector3(width,height,width)));
             count++;
         }
         private bool Shore(Vector3 p)
@@ -237,14 +240,15 @@ namespace Ceylon.Gameplay.FreeKingdom
                 // Retain mapped built-up areas, wetlands and bare ground except rocky ground dressing.
                 if(land!=10&&land!=20&&land!=30&&land!=40&&land!=60&&land!=90)continue;
                 float slope=terrain.terrainData.GetSteepness(lx/size,lz/size);
-                if(slope>35)continue;
+                if(slope>48)continue;
                 float roll=Hash(px,pz,149);
                 bool shore=Shore(pos);
+                float patch=Mathf.PerlinNoise(lx*.075f+17f,lz*.075f+31f);
                 int type;
-                if(shore&&slope<22&&roll<.55f)type=Reed;
-                else if((land==60||slope>23)&&roll<.48f||roll<.065f)type=Rock;
-                else if(land==10&&roll<.26f||land==20&&roll<.15f)type=Fern;
-                else if((land==10||land==20||land==30)&&slope<25&&roll<.68f)type=Grass;
+                if(shore&&slope<22&&roll<Mathf.Lerp(.45f,.85f,patch))type=Reed;
+                else if(((land==60||slope>23)&&roll<.48f)||roll<.065f)type=Rock;
+                else if(slope<30&&((land==10&&roll<Mathf.Lerp(.12f,.48f,patch))||(land==20&&roll<.15f)))type=Fern;
+                else if((land==10||land==20||land==30)&&slope<25&&roll<Mathf.Lerp(.25f,.88f,patch))type=Grass;
                 else continue;
                 if(Occupied(pos,type==Rock?1.25f:type==Reed?.85f:.60f))continue;
                 pos.y=origin.y+terrain.terrainData.GetInterpolatedHeight(lx/size,lz/size)-.035f;

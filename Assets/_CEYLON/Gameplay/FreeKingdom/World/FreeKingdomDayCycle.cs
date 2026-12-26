@@ -33,6 +33,7 @@ namespace Ceylon.Gameplay.FreeKingdom
         private Color oldFogColor;
         private float oldFogDensity,oldFogStart,oldFogEnd;
         private bool initialized,immersive;
+        private FreeKingdomLivingEnvironment weather;
         private Material fixtureMaterial, flameMaterial;
         private Mesh fixtureMesh,flameMesh;
         private readonly Light[] lightPool=new Light[LightBudget];
@@ -143,6 +144,7 @@ namespace Ceylon.Gameplay.FreeKingdom
             if(QualitySettings.activeColorSpace==ColorSpace.Linear)authored=authored.linear;
             return new Vector3(authored.r,authored.g,authored.b);
         }
+        internal void RefreshLighting(){if(initialized)ApplyLighting();}
         private void ApplyLighting()
         {
             float orbit=(hour-6f)*Mathf.PI/12f;
@@ -159,6 +161,11 @@ namespace Ceylon.Gameplay.FreeKingdom
             Vector3 lightDir=useSun?sunDir:moonDir;
             Color direct=useSun?Color.Lerp(new Color(1f,.48f,.22f),new Color(1f,.96f,.86f),Mathf.SmoothStep(0,1,Mathf.InverseLerp(0,.65f,altitude))):new Color(.51f,.68f,1f);
             float intensity=useSun?sunPower:moonPower;
+            if(weather==null)weather=GetComponent<FreeKingdomLivingEnvironment>();
+            float clouds=weather!=null?weather.Coverage:0;
+            float storm=weather!=null?weather.RainStrength:0;
+            float flash=weather!=null?weather.Flash:0;
+            intensity=intensity*(1-clouds*.52f)+flash*1.65f;
             if(immersive&&useSun)intensity*=1.12f;
             directional.transform.rotation=Quaternion.LookRotation(-lightDir,Vector3.up);
             directional.color=direct;directional.intensity=intensity;
@@ -170,6 +177,8 @@ namespace Ceylon.Gameplay.FreeKingdom
             Color ambient=Color.Lerp(new Color(.11f,.15f,.24f),new Color(.52f,.56f,.57f),daylight);
             ambient=Color.Lerp(ambient,new Color(.43f,.30f,.23f),twilight*.35f);
             if(immersive)ambient=Color.Lerp(ambient,new Color(.46f,.54f,.58f),daylight*.40f);
+            ambient=Color.Lerp(ambient,new Color(.29f,.35f,.37f),clouds*daylight*.46f);
+            ambient+=new Color(.30f,.35f,.39f)*flash;
             RenderSettings.ambientMode=AmbientMode.Flat;
             RenderSettings.ambientLight=ambient;
             RenderSettings.sun=directional;
@@ -181,6 +190,8 @@ namespace Ceylon.Gameplay.FreeKingdom
             RenderSettings.fogColor=Color.Lerp(horizon,new Color(.72f,.48f,.30f),twilight*.28f);
             RenderSettings.fogDensity=immersive?Mathf.Lerp(.00165f,.00070f,daylight)+twilight*.00055f:
                 Mathf.Lerp(.0018f,.00135f,daylight)+twilight*.0011f;
+            RenderSettings.fogDensity+=storm*.0028f+clouds*.00032f+(weather!=null?weather.FogStrength*.012f:0f);
+            RenderSettings.fogColor=Color.Lerp(RenderSettings.fogColor,new Color(.40f,.47f,.50f),storm*daylight*.58f);
             Vector3 av=Working(ambient),dc=Working(direct)*intensity;
             Shader.SetGlobalFloat("_CeylonCycleEnabled",1);
             Shader.SetGlobalVector("_CeylonAmbient",new Vector4(av.x,av.y,av.z,1));
@@ -198,6 +209,7 @@ namespace Ceylon.Gameplay.FreeKingdom
             previousMinute=minute;
             int phase=hour<5||hour>=19?3:hour<11?0:hour<16?1:2;
             hud?.SetWorldTime(day,minute,phase);
+            if(weather!=null)hud?.SetWeather(weather.WeatherName);
         }
         private void ChooseLights()
         {

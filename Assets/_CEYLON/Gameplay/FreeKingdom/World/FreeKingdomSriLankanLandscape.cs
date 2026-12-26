@@ -14,7 +14,7 @@ namespace Ceylon.Gameplay.FreeKingdom
         internal const float Range=480f;
         private const float FallsZ=285f;
         private static readonly Vector2 Pond=new Vector2(-244,-155),Tank=new Vector2(-355,120);
-        private static readonly Vector2 Cave=new Vector2(-248,190);
+        private static readonly Vector2 Cave=new Vector2(-248,190), WetCave=new Vector2(-325,-25);
         private float size,seed;
         private Terrain terrain;
         internal void Configure(float worldSize,float terrainSeed){size=worldSize;seed=terrainSeed;}
@@ -24,6 +24,44 @@ namespace Ceylon.Gameplay.FreeKingdom
         internal float RiverX(float z)=>290f+35f*Mathf.Sin(z*.011f)+19f*Mathf.Sin(z*.0047f+.4f);
         internal float RiverWidth(float z)=>17f+3f*Mathf.Sin(z*.017f)+11f*Mathf.Exp(-Mathf.Pow((z-(FallsZ-29))/25f,2));
         internal float RiverLevel(float z)=>15f+Mathf.Clamp(z*.007f,-7,18)+35f*Smooth((z-FallsZ+12f)/24f);
+        private float StreamEnd=>RiverX(425f);
+        private float StreamZ(float x)=>425f+14f*Mathf.Sin((StreamEnd-x)*.016f);
+        private float StreamLevel(float x)=>RiverLevel(425f)+Mathf.Max(0,StreamEnd-x)*.017f;
+        private float StreamWidth(float x)=>10f+Mathf.Sin(x*.027f);
+        private bool InStream(Vector3 p)=>p.x>=-145f&&p.x<=StreamEnd&&Mathf.Abs(p.z-StreamZ(p.x))<=StreamWidth(p.x);
+        internal bool TryWaterSurface(Vector3 p,out float level,out Vector3 current)
+        {
+            current=Vector3.zero;level=0;
+            if(Ellipse(p.x,p.z,WetCave,9,19)<=1f){level=23.5f;return true;}
+            if(Mathf.Abs(p.x-RiverX(p.z))<=RiverWidth(p.z))
+            {
+                level=RiverLevel(p.z);
+                float dx=(RiverX(p.z-1)-RiverX(p.z+1))*.5f;
+                float gradient=(RiverLevel(p.z+1)-RiverLevel(p.z-1))*.5f;
+                current=new Vector3(dx,0,-1).normalized*Mathf.Lerp(.8f,2.65f,Mathf.Clamp01(gradient));
+                return true;
+            }
+            if(InStream(p))
+            {
+                level=StreamLevel(p.x);
+                current=new Vector3(1,0,(StreamZ(p.x+1)-StreamZ(p.x-1))*.5f).normalized*.48f;
+                return true;
+            }
+            if(Ellipse(p.x,p.z,Pond,32,24)<=1f){level=19;return true;}
+            if(Ellipse(p.x,p.z,Tank,49,35)<=1f){level=23;return true;}
+            return false;
+        }
+        internal Vector3 NearestWater(Vector3 p)
+        {
+            Vector3 river=new Vector3(RiverX(p.z),RiverLevel(p.z),p.z);
+            float x=Mathf.Clamp(p.x,-145f,StreamEnd);
+            Vector3 stream=new Vector3(x,StreamLevel(x),StreamZ(x));
+            Vector3 pond=new Vector3(Pond.x,19,Pond.y),tank=new Vector3(Tank.x,23,Tank.y);
+            Vector3 best=river;
+            foreach(var q in new[]{stream,pond,tank})
+                if((new Vector2(q.x-p.x,q.z-p.z)).sqrMagnitude<(new Vector2(best.x-p.x,best.z-p.z)).sqrMagnitude)best=q;
+            return best;
+        }
         private float Ridge(float x,float z,float cx,float cz,float rx,float rz,float h,float angle)
         {
             float a=angle*Mathf.Deg2Rad,c=Mathf.Cos(a),s=Mathf.Sin(a),dx=x-cx,dz=z-cz;
@@ -43,7 +81,8 @@ namespace Ceylon.Gameplay.FreeKingdom
             float radial=Mathf.Sqrt(x*x+z*z);
             float broad=Mathf.PerlinNoise(x*.0038f+seed,z*.0038f+seed);
             float detail=Mathf.PerlinNoise(x*.019f+seed+14,z*.019f+seed+37);
-            float h=20f+(broad-.5f)*21f+(detail-.5f)*5f;
+            float micro=Mathf.PerlinNoise(x*.045f+seed+103,z*.045f+seed+57);
+            float h=20f+(broad-.5f)*21f+(detail-.5f)*5f+(micro-.5f)*2.2f;
             // Central highland massifs, buttresses and separate lower rock outcrops.
             h+=Ridge(x,z,-525,575,440,560,310,-28);
             h+=Ridge(x,z,-680,250,340,410,155,22);
@@ -54,6 +93,10 @@ namespace Ceylon.Gameplay.FreeKingdom
             // An isolated dry-zone granite escarpment with a broad crown and steep faces.
             float scarp=Ellipse(x,z,new Vector2(-438,-365),76,108);
             h+=66f*(1-Smooth((scarp-.73f)/.27f));
+            // Secondary foothills outside the starter valley; waterways are carved below.
+            h+=Ridge(x,z,-340,670,160,240,52,18);
+            h+=Ridge(x,z,510,-330,150,210,38,-35);
+            h+=Ridge(x,z,-760,-170,180,250,64,12);
             // Additional scenery beyond the compact gameplay valley on Medium / Large.
             float distant=Smooth((radial-780f)/450f);
             h+=distant*Mathf.Pow(Mathf.PerlinNoise(x*.0016f+seed+71,z*.0016f+seed+9),3)*265f;
@@ -67,19 +110,33 @@ namespace Ceylon.Gameplay.FreeKingdom
             float apron=level+Mathf.Lerp(-.25f,5f,Smooth((riverDistance-width)/(width*.72f)));
             float channel=Mathf.Lerp(bed,apron,Smooth((riverDistance-width)/6f));
             h=Mathf.Lerp(channel,h,Smooth((riverDistance-width-6f)/48f));
+            // Shallow, tapered tributary connected to the upstream river.
+            if(x>=-163&&x<=StreamEnd)
+            {
+                float sw=StreamWidth(x),d=Mathf.Abs(z-StreamZ(x)),sl=StreamLevel(x);
+                float taper=Smooth((x+163)/18f);
+                float sb=sl-3.3f+3.1f*Mathf.Pow(Mathf.Clamp01(d/sw),2);
+                float bank=sl-.2f+5f*Smooth((d-sw)/12f);
+                float sc=Mathf.Lerp(sb,bank,Smooth((d-sw)/6f));
+                float influence=(1-Smooth((d-sw-5f)/35f))*taper;
+                float streamHeight=Mathf.Lerp(h,sc,influence);
+                h=Mathf.Lerp(streamHeight,Mathf.Min(h,streamHeight),1-Smooth((riverDistance-width)/30f));
+            }
             h=Basin(h,x,z,Pond,32,24,19);
             h=Basin(h,x,z,Tank,49,35,23);
             // Level approach beneath the separate open-ended rock shelter mesh.
-            float cave=Ellipse(x,z,Cave,18,22);
-            h=Mathf.Lerp(23f,h,Smooth((cave-1.0f)/.75f));
+            float cave=Ellipse(x,z,Cave,38,66);
+            h=Mathf.Lerp(23f,h,Smooth((cave-1.0f)/.35f));
+            float wet=Ellipse(x,z,WetCave,32,53);
+            h=Mathf.Lerp(25f,h,Smooth((wet-1f)/.35f));
+            h=Basin(h,x,z,WetCave,9,19,23.5f);
             return Mathf.Clamp(h,1,Range-5);
         }
         internal bool IsWater(Vector3 p)
         {
-            return Mathf.Abs(p.x-RiverX(p.z))<=RiverWidth(p.z)||
-                Ellipse(p.x,p.z,Pond,32,24)<=1f||Ellipse(p.x,p.z,Tank,49,35)<=1f;
+            return TryWaterSurface(p,out _,out _);
         }
-        internal bool CaveReserve(Vector3 p)=>Mathf.Abs(p.x-Cave.x)<11f&&Mathf.Abs(p.z-Cave.y)<15f;
+        internal bool CaveReserve(Vector3 p)=>(Mathf.Abs(p.x-Cave.x)<38f&&Mathf.Abs(p.z-Cave.y)<66f)||(Mathf.Abs(p.x-WetCave.x)<32f&&Mathf.Abs(p.z-WetCave.y)<53f);
         internal byte LandCover(float x,float z)
         {
             if(IsWater(new Vector3(x,0,z)))return 80;
@@ -121,9 +178,12 @@ namespace Ceylon.Gameplay.FreeKingdom
             if(water.HasProperty("_BaseColor"))water.SetColor("_BaseColor",new Color(.13f,.40f,.36f));
             materials.Add(water);
             River(water);
+            Stream(water);
             Pool(Pond,32,24,19,water,"Forest pond");
             Pool(Tank,49,35,23,water,"Ancient reservoir");
-            MakeCave();
+            MakeCave(Cave,55f,30f,46f,"Highland granite cavern");
+            MakeCave(WetCave,42f,25f,34f,"Flooded mountain cavern");
+            Pool(WetCave,9,19,23.5f,water,"Underground lake");
             Debug.Log("[CEYLON] Sri Lankan Landscape: river, cascade, pond, reservoir, highlands, cliffs, grasslands and open rock shelter.");
         }
         private void Add(string name,List<Vector3> v,List<int> t,List<Vector2> uv,Material mat,bool collision=false)
@@ -156,6 +216,19 @@ namespace Ceylon.Gameplay.FreeKingdom
             }
             Add("Meandering river and 35m waterfall",v,t,uv,water);
         }
+        private void Stream(Material water)
+        {
+            var v=new List<Vector3>();var t=new List<int>();var uv=new List<Vector2>();
+            int n=Mathf.CeilToInt((StreamEnd+145f)/2.5f);
+            for(int i=0;i<=n;i++)
+            {
+                float x=Mathf.Lerp(-145f,StreamEnd,i/(float)n),z=StreamZ(x),w=StreamWidth(x),y=StreamLevel(x)+.018f;
+                v.Add(new Vector3(x,y,z-w));v.Add(new Vector3(x,y,z+w));
+                uv.Add(new Vector2(0,x*.045f));uv.Add(new Vector2(1,x*.045f));
+                if(i>0){int a=2*i;t.AddRange(new[]{a-2,a-1,a+1,a-2,a+1,a});}
+            }
+            Add("Highland tributary",v,t,uv,water);
+        }
         private void Pool(Vector2 c,float rx,float rz,float level,Material water,string name)
         {
             var v=new List<Vector3>{new Vector3(c.x,level,c.y)};
@@ -170,32 +243,35 @@ namespace Ceylon.Gameplay.FreeKingdom
             }
             Add(name,v,t,uv,water);
         }
-        private void MakeCave()
+        private void MakeCave(Vector2 center,float halfLength,float width,float peak,string name)
         {
             // Real convex/concave shell, no solid collider across the entrance.
             // Design the shelter as a naturally weathered overhang with both ends open.
             Shader shader=Shader.Find("Universal Render Pipeline/Lit");
             if(shader==null)return;
             var mat=new Material(shader){name="Weathered granite cave"};
-            mat.SetColor("_BaseColor",new Color(.33f,.31f,.27f));
+            mat.SetColor("_BaseColor",new Color(.72f,.68f,.60f));
             var rock=Resources.Load<Texture2D>("FreeKingdom/Visuals/GroundRock");
             if(rock!=null)mat.SetTexture("_BaseMap",rock);
             var normal=Resources.Load<Texture2D>("FreeKingdom/Visuals/GroundRockNormal");
             if(normal!=null){mat.SetTexture("_BumpMap",normal);mat.EnableKeyword("_NORMALMAP");}
             mat.SetFloat("_Smoothness",.09f);materials.Add(mat);
             var v=new List<Vector3>();var t=new List<int>();var uv=new List<Vector2>();
-            const int rings=14,segments=24;
-            float y=terrain.SampleHeight(new Vector3(Cave.x,0,Cave.y))+terrain.transform.position.y-.28f;
+            const int rings=48,segments=40;
+            float y=(center==WetCave?25f:23f)+terrain.transform.position.y-1.2f;
             for(int skin=0;skin<2;skin++)
             for(int j=0;j<=rings;j++)
             for(int i=0;i<=segments;i++)
             {
-                float q=j/(float)rings,a=i*Mathf.PI/segments,z=Cave.y+Mathf.Lerp(-12,12,q);
-                float irregular=.45f*Mathf.Sin(a*7+q*11)+.25f*Mathf.Cos(q*19-a*4);
-                float innerX=3.55f+.45f*Mathf.Sin(q*4),innerY=3.7f+.5f*Mathf.Sin(q*5);
-                float rx=skin==0?innerX:7.1f+irregular,ry=skin==0?innerY:6.8f+irregular;
-                v.Add(new Vector3(Cave.x+Mathf.Cos(a)*rx,y+Mathf.Sin(a)*ry,z));
-                uv.Add(new Vector2(a*2.4f,q*7));
+                float q=j/(float)rings,a=i*Mathf.PI/segments,z=center.y+Mathf.Lerp(-halfLength,halfLength,q);
+                float irregular=1.3f*Mathf.Sin(a*7+q*11)+.65f*Mathf.Cos(q*19-a*4);
+                float chamber=Mathf.Pow(Mathf.Sin(q*Mathf.PI),2);
+                float innerX=6f+chamber*10f+irregular*.45f,innerY=7f+chamber*12f+irregular*.5f;
+                float rx=skin==0?innerX:width*(.58f+.42f*chamber)+irregular;
+                float ry=skin==0?innerY:peak*(.35f+.65f*chamber)+irregular;
+                float bend=3f*Mathf.Sin(q*Mathf.PI*2);
+                v.Add(new Vector3(center.x+bend+Mathf.Cos(a)*rx,y+Mathf.Sin(a)*ry,z));
+                uv.Add(new Vector2(a*rx*.35f,q*halfLength*.7f));
             }
             int layer=(rings+1)*(segments+1);
             for(int skin=0;skin<2;skin++)
@@ -221,7 +297,7 @@ namespace Ceylon.Gameplay.FreeKingdom
                 int a=j*(segments+1)+i,b=a+segments+1,c=a+layer,d=b+layer;
                 t.AddRange(new[]{a,c,b,b,c,d});
             }
-            Add("Walk-through granite cave",v,t,uv,mat,true);
+            Add(name,v,t,uv,mat,true);
         }
         private void OnDestroy()
         {

@@ -41,7 +41,7 @@ Shader "CEYLON/Vegetation/TropicalVertexColor"
                 float phase=dot(origin.xz,float2(.089,.057));
                 float wind=sin(_Time.y*1.12+phase)*.11+sin(_Time.y*2.3+phase*1.77)*.035;
                 // Alpha marks leaf/grass flexibility. All trunks have zero flexibility.
-                world.xz+=wind*input.color.a*float2(.88,.47);
+                world.xz+=wind*input.color.a*float2(.88,.47)*(1+_CeylonWind*2.2);
                 o.positionCS=TransformWorldToHClip(world);
                 o.local=input.positionOS.xyz;
                 o.surface=half2(input.color.a,saturate((input.color.r-input.color.g)*6));
@@ -63,7 +63,7 @@ Shader "CEYLON/Vegetation/TropicalVertexColor"
                            sin(p.x*87-p.z*53+p.y*5.5)*.22;
                 float leaf=sin(p.x*25+p.y*19)*sin(p.z*31-p.y*12);
                 half grain=lerp(leaf,bark,input.surface.y*(1-input.surface.x));
-                half3 shaded=input.color*(1+grain*.14*nearDetail);
+                half3 shaded=input.color*(1+grain*.14*nearDetail)*(1-_CeylonWetness*.20);
                 return half4(MixFog(saturate(shaded),input.fog),1);
             }
             ENDHLSL

@@ -13,7 +13,7 @@ namespace Ceylon.Gameplay.FreeKingdom
             public readonly string Icon,Name; public readonly Item[] Items;
             public Category(string icon,string name,params Item[] items){Icon=icon;Name=name;Items=items;}
         }
-        public static readonly Category[] Categories={
+        public static Category[] CreateCategories() => new Category[]{
             new Category("Residential","Residential",
                 new Item("TemporaryShelter","Temporary Shelter",null),
                 new Item("SmallVillageHouse","Small Village House",FreeKingdomBuildingKind.House),
