@@ -309,15 +309,35 @@ If Git LFS is configured, also run `git lfs install` and `git lfs pull`.
 | V | Return to strategy view |
 | Esc | Release cursor / exit mouse-look lock |
 
-*Prototype bindings may change as input and navigation systems evolve.*
+## Performance
 
-</details>
+The project targets a scalable PC experience, including lower-spec integrated graphics during development.
 
-## Performance & Quality
+- Low, Medium, High and Ultra graphics preset foundation
+- Modular meshes and reusable materials
+- Texture mipmaps and procedural asset generation
+- Vegetation detail management
+- Separate visual and exploration collision meshes for complex monuments
 
-CEYLON targets scalable PC performance, including lower-spec integrated graphics during development. The current settings foundation includes graphics presets from Low to Ultra, configurable frame-rate limits, fullscreen/windowed display and audio controls.
+**Development test target:** 1280 × 720 at a playable frame rate on an Intel UHD Graphics laptop with 8 GB RAM. This is a target, not a benchmark or official minimum system requirement. Actual performance must be measured in the Unity Editor and desktop builds.
 
-Optimization priorities include reusable materials, texture mipmaps, modular meshes, vegetation detail management and separate visual/collision geometry.
+## Development Status
+
+| Area | Status |
+|---|---|
+| Unity project foundation | Implemented |
+| Main menu and settings foundation | Implemented / evolving |
+| Free Kingdom playable prototype | Active development |
+| RTS and player exploration views | Implemented prototype |
+| World, agriculture and construction systems | Active development |
+| Heritage 3D asset library | Active development |
+| Dynamic day and night | Implemented prototype |
+| Save system and localization foundation | In development; end-to-end coverage not verified |
+| Complete historical campaigns | Planned |
+| Advanced governance and living society | Planned |
+| Release builds and performance certification | Pending |
+
+## Rights, Credits and Third-Party Assets
 
 **Development target:** 1280 × 720 on an Intel UHD Graphics laptop with 8 GB RAM at a playable frame rate. This is a development goal, not a verified benchmark or published minimum specification.
 
